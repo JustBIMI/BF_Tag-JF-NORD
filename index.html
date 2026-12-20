@@ -1352,9 +1352,39 @@ function authScreen(message=""){
   const pass=el("input",{type:"password",placeholder:"Passwort",autocomplete:"current-password"});
   const status=el("p",{className:"mu",text:message});
   const login=el("button",{text:"Anmelden"});
+  const forgot=el("button",{className:"sec",text:"Passwort vergessen?"});
   login.onclick=async()=>{login.disabled=true;status.textContent="Anmeldung läuft …";const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});login.disabled=false;if(error){status.textContent="Anmeldung fehlgeschlagen. Zugangsdaten prüfen.";return}await startApp()};
-  gate.append(el("div",{className:"card"},el("h2",{text:"Berufsfeuerwehrtag – Anmeldung"}),el("label",{text:"E-Mail"}),email,el("label",{text:"Passwort"}),pass,login,status,el("p",{className:"mu",text:"Alternativ kann dieses Gerät mit einem QR-Code angemeldet werden."})));
+  forgot.onclick=async()=>{
+    const address=email.value.trim();
+    if(!address){status.textContent="Bitte zuerst deine E-Mail-Adresse eingeben.";email.focus();return}
+    forgot.disabled=true;status.textContent="Reset-E-Mail wird angefordert …";
+    const redirectTo=new URL(location.pathname,location.origin).toString();
+    const {error}=await sb.auth.resetPasswordForEmail(address,{redirectTo});
+    forgot.disabled=false;
+    status.textContent=error?"Reset konnte nicht angefordert werden. Bitte E-Mail-Adresse prüfen oder später erneut versuchen.":"Falls zu dieser Adresse ein Konto besteht, wurde eine E-Mail zum Zurücksetzen versendet. Bitte auch den Spam-Ordner prüfen.";
+  };
+  gate.append(el("div",{className:"card"},el("h2",{text:"Berufsfeuerwehrtag – Anmeldung"}),el("label",{text:"E-Mail"}),email,el("label",{text:"Passwort"}),pass,login,forgot,status,el("p",{className:"mu",text:"Alternativ kann dieses Gerät mit einem QR-Code angemeldet werden."})));
 }
+function passwordRecoveryScreen(){
+  appEl.style.display="none";navEl.style.display="none";gate.style.display="block";gate.replaceChildren();
+  const password=el("input",{type:"password",placeholder:"Neues Passwort",autocomplete:"new-password"});
+  const confirm=el("input",{type:"password",placeholder:"Neues Passwort wiederholen",autocomplete:"new-password"});
+  const status=el("p",{className:"mu",text:"Lege jetzt ein neues Passwort für dein Konto fest."});
+  const save=el("button",{text:"Neues Passwort speichern"});
+  save.onclick=async()=>{
+    if(password.value.length<8){status.textContent="Bitte mindestens 8 Zeichen verwenden.";return}
+    if(password.value!==confirm.value){status.textContent="Die beiden Passwörter stimmen nicht überein.";return}
+    save.disabled=true;status.textContent="Passwort wird gespeichert …";
+    const {error}=await sb.auth.updateUser({password:password.value});
+    save.disabled=false;
+    if(error){status.textContent="Das Passwort konnte nicht gespeichert werden. Bitte den Reset-Link erneut anfordern.";return}
+    await sb.auth.signOut();
+    const clean=new URL(location.href);clean.hash="";clean.searchParams.delete("code");history.replaceState({},"",clean.pathname+clean.search);
+    authScreen("Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.");
+  };
+  gate.append(el("div",{className:"card"},el("h2",{text:"Neues Passwort festlegen"}),el("label",{text:"Neues Passwort"}),password,el("label",{text:"Passwort wiederholen"}),confirm,save,status));
+}
+sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")passwordRecoveryScreen()});
 function dbAdapter(){
   const subscribe=(collection,cb,isSettings=false,id="main")=>{
     const load=async()=>{const {data,error}=await sb.from("records").select("id,data").eq("collection",collection);if(error){console.error(error);return}
@@ -1411,7 +1441,7 @@ async function qrRedeem(){
     const {error}=await sb.auth.verifyOtp({token_hash:d.token_hash,type:"magiclink"});if(error)throw error;return true;
   }catch(e){authScreen(e.message||"QR-Anmeldung fehlgeschlagen.");return false}
 }
-(async()=>{applyTheme();if(await qrRedeem()){await startApp();return}const {data:{session}}=await sb.auth.getSession();if(session)await startApp();else authScreen()})();
+(async()=>{applyTheme();if(await qrRedeem()){await startApp();return}const recovery=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery"||new URLSearchParams(location.search).get("type")==="recovery";const {data:{session}}=await sb.auth.getSession();if(recovery&&session){passwordRecoveryScreen();return}if(session)await startApp();else authScreen()})();
 </script>
 </body>
 </html>
