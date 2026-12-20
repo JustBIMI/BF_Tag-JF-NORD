@@ -1346,7 +1346,7 @@ function rSet(){
 }
 
 document.getElementById("pam").addEventListener("click",()=>{document.querySelectorAll(".pacard.pdue[data-dk]").forEach(c=>paMute.add(c.dataset.dk));V.pa.filter(p=>!p.end&&p.emergency).forEach(p=>paMute.add("em:"+p.id+":"+p.emTs));paSt.force=0;paSound(false)});
-addEventListener("keydown",e=>{if((e.key==="f"||e.key==="F")&&view==="anzeige")toggleFs()});addEventListener("hashchange",route);addEventListener("keydown",e=>{if(e.key==="Escape"&&view==="anzeige")location.hash="#leitstelle"});applyTheme();route();
+addEventListener("keydown",e=>{if((e.key==="f"||e.key==="F")&&view==="anzeige")toggleFs()});addEventListener("hashchange",route);addEventListener("keydown",e=>{if(e.key==="Escape"&&view==="anzeige")location.hash="#leitstelle"});applyTheme();
 
 const SUPABASE_URL="https://axdoxbdrecotfeurgpip.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4ZG94YmRyZWNvdGZldXJncGlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTU3NzIsImV4cCI6MjExMzI3MTc3Mn0.qgoIoGBzeISQoVbj3AKV6jBT-GE7Vh1k-YGKU86w3eY";
@@ -1415,7 +1415,7 @@ async function startApp(){
   if(error||!p||!p.active){await sb.auth.signOut();authScreen("Dieses Konto ist nicht freigeschaltet.");return}
   bfUser=user;bfProfile=p;readOnly=!["admin","betreuer","jugend"].includes(p.role);db=dbAdapter();
   gate.style.display="none";appEl.style.display="";navEl.style.display="";
-  render();
+  route();
   const startOne=async collection=>db.collection(collection).onSnapshot(s=>{
     V[collection]=s.docs.map(d=>({...d.data(),id:d.id}));
     if(collection==="missions"){const a=active(),id=a&&a.id;if(lastMid!==undefined&&id&&id!==lastMid&&(view==="anzeige"||S.soundAll!==false)&&S.sound&&Date.now()-a.ts<30000&&Date.now()-lastLocalBeep>8000)beep();lastMid=id||null}
