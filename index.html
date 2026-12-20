@@ -313,7 +313,7 @@ SND.hh="data:audio/mpeg;base64,SUQzBAAAAAABNVRJVDIAAABRAAADRGllIFBmZWZmZXJrw7Zyb
 const GONGS=[["fw","Feuerwehr-Gong"],["g4","Gong 4 Klang"]];
 const ROLES=["Führungsassistent","Einsatzleiter","Fahrzeugführer","Maschinist","Melder","Angriffstruppführer","Angriffstruppmann","Schlauchtruppführer","Schlauchtruppmann","Wassertruppführer","Wassertruppmann"];
 const DIENST_NUR=["leitstelle","nachschlag","atemschutz","fahrzeug","anzeige","statistik"];
-const tabAllowed=k=>!(k==="dienste"&&S.dienstbuch===false)&&(S.modus!=="dienst"||!DIENST_NUR.includes(k));
+const JUGEND_GESPERRT=["dienste","dienstplan","plan","statistik"];const tabAllowed=k=>!(bfProfile&&bfProfile.role==="jugend"&&JUGEND_GESPERRT.includes(k))&&!(k==="dienste"&&S.dienstbuch===false)&&((bfProfile&&bfProfile.role==="jugend")||S.modus!=="dienst"||!DIENST_NUR.includes(k));
 const TABS=[["leitstelle","Leitstelle"],["nachschlag","Nachschlagen"],["atemschutz","Atemschutz"],["fahrzeug","Fahrzeug"],["anzeige","Einsatzbildschirm"],["dienste","Dienste"],["dienstplan","Einteilung"],["plan","Dienstplan"],["statistik","Statistik"],["einstellungen","Einstellungen"],["account","Account"]];
 const FMS={1:["Einsatzbereit über Funk","s1"],2:["Einsatzbereit auf Wache","s2"],3:["Auf Anfahrt zum Einsatzort","s3"],4:["An der Einsatzstelle","s4"],5:["Sprechwunsch","s5"],6:["Nicht einsatzbereit","s6"]};
 let db=null,view="leitstelle",myVeh=(()=>{try{return localStorage.getItem("bfVeh")||""}catch(e){return""}})(),lastMid,ctx=null,act=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
@@ -335,7 +335,7 @@ const AKZENT={rot:"#e30613",orange:"#e8590c",blau:"#2563eb",gruen:"#16a34a",viol
 const applyTheme=()=>{document.documentElement.dataset.theme=S.theme;document.title=S.title;const ak=AKZENT[S.akzent||"rot"];if(ak)document.documentElement.style.setProperty("--rd",ak);else document.documentElement.style.removeProperty("--rd")}
 
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";view=h||(fallbackView());if(!TABS.some(t=>t[0]===view))view=fallbackView();if(!tabAllowed(view))view=fallbackView();render()}
-function fallbackView(){const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
+function fallbackView(){if(bfProfile&&bfProfile.role==="jugend")return "leitstelle";const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
 const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["einstellungen","account"]]];function nav(){const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);const kinder=[];abt.forEach(([titel,t],i)=>{if(i>0)kinder.push(el("span",{className:"sep"}));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),el("div",{className:"abtl"},...t.map(link))));});if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";}
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
@@ -1421,7 +1421,7 @@ async function startApp(){
     if(collection==="pa"){emKeys=new Set(V.pa.filter(x=>x.emergency&&!x.end).map(x=>x.id+":"+x.emTs));emInit=true}
     render();tick();
   });
-  await Promise.all(["vehicles","missions","feedback","roster","gongs","pa","dienste","anwesenheit"].map(startOne));
+  await Promise.all(["vehicles","missions","feedback","roster","gongs","pa",...(p.role==="jugend"?[]:["dienste","anwesenheit"])].map(startOne));
   db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();for(const k of ["title","leitstelle","gong","sound","theme","arten","paMin","paBar","paInt","paSnd","paDur","paAsk","paBeep","paMon","soundAll","paRem","modus","dienstbuch","akzent"])if(d[k]!==undefined)S[k]=d[k]}applyTheme();render()});
   render();tick();
   if(p.role==="admin"||p.role==="betreuer")addQrPanel();
