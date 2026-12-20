@@ -1073,8 +1073,8 @@ function rPlan(){
   const opt=(v,l)=>el("label",{},el("input",{type:"radio",name:"pp",checked:ppMode===v,on:{change(){ppMode=v;sheet.className="sheet pp-"+v+(printMode?" show":"")}}})," "+l);
   const bar=el("div",{className:"card noprint"},el("h2",{text:printMode?"Druckansicht (DIN A4)":"Dienstplan"}),
     el("div",{className:"row"},opt("one","Eine Seite pro Fahrzeug"),opt("all","Alle Fahrzeuge zusammen")),
-    el("div",{className:"row"},el("button",{text:printMode?"Zurück zur Ansicht":"Druckansicht",on:{click(){printMode=!printMode;render()}}}),el("button",{className:"sec",text:"Herunterladen",on:{click(){dlPlan(sheet)}}})),
-    el("div",{className:"mu",text:printMode?"Zum Drucken: oben im Artifact-Menü „Export → PDF“ wählen. Dort öffnet sich der Druckdialog, in dem du auch einen Drucker auswählen kannst.":"„Druckansicht“ zeigt die weiße A4-Ansicht. Gedruckt wird über „Export → PDF“ im Artifact-Menü. Oder lade den Dienstplan herunter, öffne die Datei und drucke sie mit Strg+P."}));
+    el("div",{className:"row"},el("button",{text:"🖨️ Direkt drucken",on:{click(){window.print()}}}),el("button",{className:"sec",text:printMode?"Zurück zur Ansicht":"Druckansicht",on:{click(){printMode=!printMode;render()}}}),el("button",{className:"sec",text:"Herunterladen",on:{click(){dlPlan(sheet)}}})),
+    el("div",{className:"mu",text:"Klicke auf „Direkt drucken“. Dann öffnet sich der normale Druckdialog deines Browsers. Dort kannst du einen Drucker auswählen oder als PDF speichern."}));
   sheet.append(el("div",{className:"sh"},el("h1",{text:S.title+" – Dienstplan"}),el("div",{text:new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})})));
   const th=(...c)=>el("tr",{},...c.map(x=>el("th",{text:x})));
   const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r))):["–"];
