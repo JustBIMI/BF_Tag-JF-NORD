@@ -324,7 +324,7 @@ const vname=id=>(V.vehicles.find(v=>v.id===id)||{}).call||"?";
 const ri=r=>{const i=ROLES.indexOf(r);return i<0?99:i};
 const err=e=>toast("Speichern nicht möglich: "+(e.message||e.code));
 const save=(col,id,d)=>db&&db.doc(col+"/"+id).set(d).catch(err);
-const del=(col,id)=>db&&db.doc(col+"/"+id).delete().catch(()=>{});
+const del=(col,id)=>{if(bfProfile&&bfProfile.role==="jugend"){toast("Löschen ist nur für Admins und Betreuer freigegeben.");return}return db&&db.doc(col+"/"+id).delete().catch(()=>{})};
 const saveS=()=>save("settings","main",{title:S.title,leitstelle:S.leitstelle,gong:S.gong,sound:S.sound,theme:S.theme,arten:S.arten,paMin:S.paMin,paBar:S.paBar,paInt:S.paInt,paSnd:S.paSnd,paDur:S.paDur,paAsk:S.paAsk,paBeep:S.paBeep,paMon:S.paMon,soundAll:S.soundAll,paRem:S.paRem,modus:S.modus,dienstbuch:S.dienstbuch,akzent:S.akzent});
 ["click","keydown","pointerup"].forEach(ev=>document.addEventListener(ev,()=>{try{ctx=ctx||new AudioContext();if(ctx.state==="suspended")ctx.resume()}catch(e){}if(!act){act=true;render()}}));
 let lastLocalBeep=0;
@@ -348,6 +348,7 @@ function renderMain(){
   app.dataset.v=view;
   const content={leitstelle:rLeit,nachschlag:rNach,dienstplan:rDienst,plan:rPlan,statistik:rStat,dienste:rDienste,atemschutz:rPa,anzeige:rAnz,fahrzeug:rFz,einstellungen:rSet,account:rAccount}[view]();
   app.replaceChildren(...(view==="anzeige"?[content]:[el("div",{className:"ph"},el("h1",{text:(TABS.find(t=>t[0]===view)||["",""])[1]}),el("span",{className:"mu",text:S.title+" · "+S.leitstelle})),content]));
+  if(bfProfile&&bfProfile.role==="jugend"&&view==="einstellungen"){const settingsContent=app.lastElementChild;if(settingsContent)settingsContent.inert=true;app.insertBefore(el("div",{className:"card",text:"Einstellungen sind für Jugendkonten nur zur Ansicht freigegeben. Änderungen und Speichern sind gesperrt."}),settingsContent)}
   if(KEEP[view])KEEP[view]();
 }
 
@@ -1412,7 +1413,7 @@ async function startApp(){
   const {data:{user}}=await sb.auth.getUser();if(!user){authScreen();return}
   const {data:p,error}=await sb.from("profiles").select("id,email,name,role,active").eq("id",user.id).maybeSingle();
   if(error||!p||!p.active){await sb.auth.signOut();authScreen("Dieses Konto ist nicht freigeschaltet.");return}
-  bfUser=user;bfProfile=p;readOnly=!["admin","betreuer"].includes(p.role);db=dbAdapter();
+  bfUser=user;bfProfile=p;readOnly=!["admin","betreuer","jugend"].includes(p.role);db=dbAdapter();
   gate.style.display="none";appEl.style.display="";navEl.style.display="";
   render();
   const startOne=async collection=>db.collection(collection).onSnapshot(s=>{
