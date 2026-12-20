@@ -1077,7 +1077,7 @@ function rPlan(){
     el("div",{className:"row"},opt("one","Eine Seite pro Fahrzeug"),opt("all","Alle Fahrzeuge zusammen")),
     el("div",{className:"row"},el("button",{text:"🖨️ Drucken",on:{click(){window.print()}}})),
     el("div",{className:"mu",text:"Mit „Drucken“ öffnet sich der Druckdialog. Dort kannst du einen Drucker auswählen oder den Dienstplan als PDF speichern."}));
-  sheet.append(el("div",{className:"sh"},el("h1",{text:S.title+" – Dienstplan"}),el("div",{text:new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})})));
+  sheet.append(el("div",{className:"sh"},...(S.logo?[el("img",{src:S.logo,alt:"Logo",style:"max-width:130px;max-height:55px;object-fit:contain;display:block;margin-bottom:8px"})]:[]),el("h1",{text:S.title+" – Dienstplan"}),el("div",{text:new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})})));
   const th=(...c)=>el("tr",{},...c.map(x=>el("th",{text:x})));
   const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r))):["–"];
   for(const v of V.vehicles){
