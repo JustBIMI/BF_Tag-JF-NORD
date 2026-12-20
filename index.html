@@ -313,7 +313,7 @@ SND.hh="data:audio/mpeg;base64,SUQzBAAAAAABNVRJVDIAAABRAAADRGllIFBmZWZmZXJrw7Zyb
 const GONGS=[["fw","Feuerwehr-Gong"],["g4","Gong 4 Klang"]];
 const ROLES=["Führungsassistent","Einsatzleiter","Fahrzeugführer","Maschinist","Melder","Angriffstruppführer","Angriffstruppmann","Schlauchtruppführer","Schlauchtruppmann","Wassertruppführer","Wassertruppmann"];
 const DIENST_NUR=["leitstelle","nachschlag","atemschutz","fahrzeug","anzeige","statistik"];
-const JUGEND_GESPERRT=["dienste","dienstplan","plan","statistik"];const tabAllowed=k=>!(bfProfile&&bfProfile.role==="jugend"&&JUGEND_GESPERRT.includes(k))&&!(k==="dienste"&&S.dienstbuch===false)&&((bfProfile&&bfProfile.role==="jugend")||S.modus!=="dienst"||!DIENST_NUR.includes(k));
+const JUGEND_GESPERRT=["dienste","dienstplan","plan","statistik","anzeige"];const tabAllowed=k=>!(bfProfile&&bfProfile.role==="jugend"&&JUGEND_GESPERRT.includes(k))&&!(k==="dienste"&&S.dienstbuch===false)&&((bfProfile&&bfProfile.role==="jugend")||S.modus!=="dienst"||!DIENST_NUR.includes(k));
 const TABS=[["leitstelle","Leitstelle"],["nachschlag","Nachschlagen"],["atemschutz","Atemschutz"],["fahrzeug","Fahrzeug"],["anzeige","Einsatzbildschirm"],["dienste","Dienste"],["dienstplan","Einteilung"],["plan","Dienstplan"],["statistik","Statistik"],["einstellungen","Einstellungen"],["account","Account"]];
 const FMS={1:["Einsatzbereit über Funk","s1"],2:["Einsatzbereit auf Wache","s2"],3:["Auf Anfahrt zum Einsatzort","s3"],4:["An der Einsatzstelle","s4"],5:["Sprechwunsch","s5"],6:["Nicht einsatzbereit","s6"]};
 let db=null,view="leitstelle",myVeh=(()=>{try{return localStorage.getItem("bfVeh")||""}catch(e){return""}})(),lastMid,ctx=null,act=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
