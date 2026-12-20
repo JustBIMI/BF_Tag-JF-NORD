@@ -297,12 +297,12 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 .swd.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
 
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}</style></head>
 <body>
 <nav id="nav"></nav>
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
-<main id="app"></main>
+<main id="app"></main><section id="authGate" style="display:none"></section>
 <script>
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
 const S={title:"Feuerwehr Leitstelle",leitstelle:"Leitstelle",gong:"fw",sound:true,theme:"red",arten:["Brand","Technische Hilfe","Gefahrgut","Sonstiges"],paMin:30,paBar:100,paInt:10,paSnd:"tm",paDur:0,paAsk:25,paBeep:true,paMon:true,soundAll:true,paRem:"beep",modus:"bftag",akzent:"rot"};
@@ -1340,18 +1340,78 @@ function rSet(){
 
 document.getElementById("pam").addEventListener("click",()=>{document.querySelectorAll(".pacard.pdue[data-dk]").forEach(c=>paMute.add(c.dataset.dk));V.pa.filter(p=>!p.end&&p.emergency).forEach(p=>paMute.add("em:"+p.id+":"+p.emTs));paSt.force=0;paSound(false)});
 addEventListener("keydown",e=>{if((e.key==="f"||e.key==="F")&&view==="anzeige")toggleFs()});addEventListener("hashchange",route);addEventListener("keydown",e=>{if(e.key==="Escape"&&view==="anzeige")location.hash="#leitstelle"});applyTheme();route();
-(async()=>{
-  try{db=await claude.use("db")}catch(e){db=null}
-  if(!db){render();return}
-  claude.use("user").then(u=>u&&u.can?u.can("data.write"):null).then(v=>{if(v===false){readOnly=true;render()}}).catch(()=>{});
-  db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();for(const k of ["title","leitstelle","gong","sound","theme","arten","paMin","paBar","paInt","paSnd","paDur","paAsk","paBeep","paMon","soundAll","paRem","modus","dienstbuch","akzent"])if(d[k]!==undefined)S[k]=d[k]}applyTheme();if(view!=="einstellungen"||!document.getElementById("app").dataset.v)render()});
-  for(const c of ["vehicles","missions","feedback","roster","gongs","pa","dienste","anwesenheit"])
-    db.collection(c).onSnapshot(s=>{V[c]=s.docs.map(d=>({...d.data(),id:d.id}));
-      if(c==="missions"){const a=active(),id=a&&a.id;if(lastMid!==undefined&&id&&id!==lastMid&&(view==="anzeige"||S.soundAll!==false)&&S.sound&&Date.now()-a.ts<30000&&Date.now()-lastLocalBeep>8000)beep();lastMid=id||null}
-      if(c==="pa"){const ks=V.pa.filter(p=>p.emergency&&!p.end).map(p=>p.id+":"+p.emTs);const isNew=emInit&&ks.some(k=>!emKeys.has(k));emKeys=new Set(ks);emInit=true;}
-      render();tick()});
-  render();
-})();
+
+const SUPABASE_URL="https://axdoxbdrecotfeurgpip.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4ZG94YmRyZWNvdGZldXJncGlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTU3NzIsImV4cCI6MjExMzI3MTc3Mn0.qgoIoGBzeISQoVbj3AKV6jBT-GE7Vh1k-YGKU86w3eY";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let bfUser=null,bfProfile=null;
+const gate=document.getElementById("authGate"),appEl=document.getElementById("app"),navEl=document.getElementById("nav");
+function authScreen(message=""){
+  appEl.style.display="none";navEl.style.display="none";gate.style.display="block";gate.replaceChildren();
+  const email=el("input",{type:"email",placeholder:"E-Mail-Adresse",autocomplete:"username"});
+  const pass=el("input",{type:"password",placeholder:"Passwort",autocomplete:"current-password"});
+  const status=el("p",{className:"mu",text:message});
+  const login=el("button",{text:"Anmelden"});
+  login.onclick=async()=>{login.disabled=true;status.textContent="Anmeldung läuft …";const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});login.disabled=false;if(error){status.textContent="Anmeldung fehlgeschlagen. Zugangsdaten prüfen.";return}await startApp()};
+  gate.append(el("div",{className:"card"},el("h2",{text:"Berufsfeuerwehrtag – Anmeldung"}),el("label",{text:"E-Mail"}),email,el("label",{text:"Passwort"}),pass,login,status,el("p",{className:"mu",text:"Alternativ kann dieses Gerät mit einem QR-Code angemeldet werden."})));
+}
+function dbAdapter(){
+  const subscribe=(collection,cb,isSettings=false,id="main")=>{
+    const load=async()=>{const {data,error}=await sb.from("records").select("id,data").eq("collection",collection);if(error){console.error(error);return}
+      if(isSettings){const row=(data||[]).find(x=>x.id===id);cb({exists:!!row,data:()=>row?.data||{}})}
+      else cb({docs:(data||[]).map(x=>({id:x.id,data:()=>x.data}))});
+    };
+    load();
+    return sb.channel("records-"+collection+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"collection=eq."+collection},load).subscribe();
+  };
+  return {
+    doc(path){const i=path.indexOf("/"),collection=path.slice(0,i),id=path.slice(i+1);return{
+      async set(data){const {error}=await sb.from("records").upsert({collection,id,data,updated_by:bfUser.id},{onConflict:"collection,id"});if(error)throw error},
+      async delete(){const {error}=await sb.from("records").delete().eq("collection",collection).eq("id",id);if(error)throw error},
+      onSnapshot(cb){const ch=subscribe(collection,cb,true,id);return{unsubscribe(){sb.removeChannel(ch)}}}
+    }},
+    collection(name){return{onSnapshot(cb){const ch=subscribe(name,cb);return{unsubscribe(){sb.removeChannel(ch)}}}}}
+  };
+}
+async function startApp(){
+  const {data:{user}}=await sb.auth.getUser();if(!user){authScreen();return}
+  const {data:p,error}=await sb.from("profiles").select("id,email,name,role,active").eq("id",user.id).maybeSingle();
+  if(error||!p||!p.active){await sb.auth.signOut();authScreen("Dieses Konto ist nicht freigeschaltet.");return}
+  bfUser=user;bfProfile=p;readOnly=!["admin","betreuer"].includes(p.role);db=dbAdapter();
+  gate.style.display="none";appEl.style.display="";navEl.style.display="";
+  navEl.append(el("div",{id:"accountBar"},el("span",{text:(p.name||p.email||"Konto")+" · "+p.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));
+  const startOne=async collection=>db.collection(collection).onSnapshot(s=>{
+    V[collection]=s.docs.map(d=>({...d.data(),id:d.id}));
+    if(collection==="missions"){const a=active(),id=a&&a.id;if(lastMid!==undefined&&id&&id!==lastMid&&(view==="anzeige"||S.soundAll!==false)&&S.sound&&Date.now()-a.ts<30000&&Date.now()-lastLocalBeep>8000)beep();lastMid=id||null}
+    if(collection==="pa"){emKeys=new Set(V.pa.filter(x=>x.emergency&&!x.end).map(x=>x.id+":"+x.emTs));emInit=true}
+    render();tick();
+  });
+  await Promise.all(["vehicles","missions","feedback","roster","gongs","pa","dienste","anwesenheit"].map(startOne));
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();for(const k of ["title","leitstelle","gong","sound","theme","arten","paMin","paBar","paInt","paSnd","paDur","paAsk","paBeep","paMon","soundAll","paRem","modus","dienstbuch","akzent"])if(d[k]!==undefined)S[k]=d[k]}applyTheme();render()});
+  render();tick();
+  if(p.role==="admin"||p.role==="betreuer")addQrPanel();
+}
+function addQrPanel(){
+  const box=el("div",{className:"card"}),status=el("p",{className:"mu",text:"Einmaliger QR-Code, zwei Minuten gültig."}),out=el("div",{style:"text-align:center"});
+  const btn=el("button",{text:"QR-Code für weiteres Gerät erstellen"});
+  btn.onclick=async()=>{btn.disabled=true;out.replaceChildren();try{
+    const {data,error}=await sb.functions.invoke("qr-login",{body:{action:"create"}});if(error||!data?.token)throw new Error(data?.error||"QR-Code konnte nicht erstellt werden.");
+    const u=new URL(location.href);u.searchParams.set("bf_qr",data.token);
+    const q=el("div",{style:"background:white;padding:12px;display:inline-block"});out.append(q);
+    new QRCode(q,{text:u.toString(),width:220,height:220});status.textContent="Mit der Kamera des zweiten Geräts scannen. Nicht weitergeben.";
+  }catch(e){status.textContent=e.message||"Fehler beim Erstellen."}finally{btn.disabled=false}};
+  box.append(el("h2",{text:"Gerät per QR-Code anmelden"}),status,btn,out);appEl.append(box);
+}
+async function qrRedeem(){
+  const u=new URL(location.href),token=u.searchParams.get("bf_qr");if(!token)return false;
+  u.searchParams.delete("bf_qr");history.replaceState({},"",u.pathname+u.search+u.hash);authScreen("QR-Code wird geprüft …");
+  try{
+    const r=await fetch(SUPABASE_URL+"/functions/v1/qr-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},body:JSON.stringify({action:"redeem",token})});
+    const d=await r.json();if(!r.ok||!d.token_hash)throw new Error(d.error||"QR-Code ungültig oder abgelaufen.");
+    const {error}=await sb.auth.verifyOtp({token_hash:d.token_hash,type:"magiclink"});if(error)throw error;return true;
+  }catch(e){authScreen(e.message||"QR-Anmeldung fehlgeschlagen.");return false}
+}
+(async()=>{applyTheme();if(await qrRedeem()){await startApp();return}const {data:{session}}=await sb.auth.getSession();if(session)await startApp();else authScreen()})();
 </script>
 </body>
 </html>
