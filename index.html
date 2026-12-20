@@ -1361,7 +1361,7 @@ function authScreen(message=""){
   const status=el("p",{className:"mu",text:message});
   const login=el("button",{text:"Anmelden"});
   const forgot=el("button",{className:"sec",text:"Passwort vergessen?"});
-  login.onclick=async()=>{login.disabled=true;status.textContent="Anmeldung läuft …";const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});login.disabled=false;if(error){status.textContent="Anmeldung fehlgeschlagen. Zugangsdaten prüfen.";return}await startApp()};
+  login.onclick=async()=>{login.disabled=true;status.textContent="Anmeldung läuft …";const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});login.disabled=false;if(error){status.textContent="E-Mail-Adresse oder Passwort ist falsch. Bitte prüfe deine Anmeldedaten und versuche es erneut.";return}await startApp()};
   forgot.onclick=async()=>{
     const address=email.value.trim();
     if(!address){status.textContent="Bitte zuerst deine E-Mail-Adresse eingeben.";email.focus();return}
