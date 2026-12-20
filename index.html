@@ -301,6 +301,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}</style></head>
 <body>
 <nav id="nav"></nav>
+<div id="loading" class="loading"><div class="loadbox"><div class="spinner"></div>App wird geladen …</div></div>
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
@@ -323,9 +324,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const active=()=>V.missions.filter(m=>m.status==="active").sort((a,b)=>b.ts-a.ts)[0];
 const vname=id=>(V.vehicles.find(v=>v.id===id)||{}).call||"?";
 const ri=r=>{const i=ROLES.indexOf(r);return i<0?99:i};
-const err=e=>toast("Speichern nicht möglich: "+(e.message||e.code));
-const save=(col,id,d)=>db&&db.doc(col+"/"+id).set(d).catch(err);
-const del=(col,id)=>{if(bfProfile&&bfProfile.role==="jugend"){toast("Löschen ist nur für Admins und Betreuer freigegeben.");return}return db&&db.doc(col+"/"+id).delete().catch(()=>{})};
+const err=e=>toast("Speichern nicht möglich: "+((e&&(e.message||e.code))||"Bitte Verbindung prüfen."));
+const save=async(col,id,d)=>{if(!db){toast("Noch keine Verbindung zur Datenbank.");return false}try{await db.doc(col+"/"+id).set(d);toast("Änderungen gespeichert.");return true}catch(e){err(e);return false}};
+const del=async(col,id)=>{if(bfProfile&&bfProfile.role==="jugend"){toast("Löschen ist nur für Admins und Betreuer freigegeben.");return false}if(!db){toast("Noch keine Verbindung zur Datenbank.");return false}try{await db.doc(col+"/"+id).delete();toast("Eintrag gelöscht.");return true}catch(e){toast("Löschen nicht möglich: "+((e&&(e.message||e.code))||"Bitte Verbindung prüfen."));return false}};
 const saveS=()=>save("settings","main",{title:S.title,leitstelle:S.leitstelle,gong:S.gong,sound:S.sound,theme:S.theme,arten:S.arten,paMin:S.paMin,paBar:S.paBar,paInt:S.paInt,paSnd:S.paSnd,paDur:S.paDur,paAsk:S.paAsk,paBeep:S.paBeep,paMon:S.paMon,soundAll:S.soundAll,paRem:S.paRem,modus:S.modus,dienstbuch:S.dienstbuch,akzent:S.akzent});
 ["click","keydown","pointerup"].forEach(ev=>document.addEventListener(ev,()=>{try{ctx=ctx||new AudioContext();if(ctx.state==="suspended")ctx.resume()}catch(e){}if(!act){act=true;render()}}));
 let lastLocalBeep=0;
@@ -1354,7 +1355,7 @@ const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const gate=document.getElementById("authGate"),appEl=document.getElementById("app"),navEl=document.getElementById("nav");
 function authScreen(message=""){
-  appEl.style.display="none";navEl.style.display="none";gate.style.display="block";gate.replaceChildren();
+  document.getElementById("loading").hidden=true;appEl.style.display="none";navEl.style.display="none";gate.style.display="block";gate.replaceChildren();
   const email=el("input",{type:"email",placeholder:"E-Mail-Adresse",autocomplete:"username"});
   const pass=el("input",{type:"password",placeholder:"Passwort",autocomplete:"current-password"});
   const status=el("p",{className:"mu",text:message});
@@ -1411,6 +1412,7 @@ function dbAdapter(){
   };
 }
 async function startApp(){
+  const loading=document.getElementById("loading");loading.hidden=false;
   const {data:{user}}=await sb.auth.getUser();if(!user){authScreen();return}
   const {data:p,error}=await sb.from("profiles").select("id,email,name,role,active").eq("id",user.id).maybeSingle();
   if(error||!p||!p.active){await sb.auth.signOut();authScreen("Dieses Konto ist nicht freigeschaltet.");return}
@@ -1427,6 +1429,7 @@ async function startApp(){
   db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();for(const k of ["title","leitstelle","gong","sound","theme","arten","paMin","paBar","paInt","paSnd","paDur","paAsk","paBeep","paMon","soundAll","paRem","modus","dienstbuch","akzent"])if(d[k]!==undefined)S[k]=d[k]}applyTheme();render()});
   render();tick();
   if(p.role==="admin"||p.role==="betreuer")addQrPanel();
+  loading.hidden=true;
 }
 function addQrPanel(){
   const box=el("div",{className:"card"}),status=el("p",{className:"mu",text:"Einmaliger QR-Code, zwei Minuten gültig."}),out=el("div",{style:"text-align:center"});
