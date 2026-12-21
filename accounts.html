@@ -47,8 +47,10 @@ button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}
 <script>
 const URL="https://axdoxbdrecotfeurgpip.supabase.co";
 const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4ZG94YmRyZWNvdGZldXJncGlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTU3NzIsImV4cCI6MjExMzI3MTc3Mn0.qgoIoGBzeISQoVbj3AKV6jBT-GE7Vh1k-YGKU86w3eY";
-if(!window.supabase?.createClient){$("loginStatus").textContent="Die Anmeldefunktion konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden."; $("loginBtn").disabled=true; throw new Error("Supabase-Bibliothek nicht geladen");}\nconst sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let users=[];
+const $=id=>document.getElementById(id);
+if(!window.supabase?.createClient){$("loginStatus").textContent="Die Anmeldefunktion konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden."; $("loginBtn").disabled=true; throw new Error("Supabase-Bibliothek nicht geladen");}
+const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let users=[];
 const roleName={admin:"Administrator",betreuer:"Betreuer",jugend:"Jugend",viewer:"Nur ansehen",unbekannt:"Unbekannt"};
 const date=v=>v?new Date(v).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):"Noch nie angemeldet";
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
