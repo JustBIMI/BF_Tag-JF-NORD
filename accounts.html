@@ -24,7 +24,7 @@ button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}
 .empty{text-align:center;padding:28px;color:var(--mu)}#app{display:none}
 @media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat b{font-size:21px}h1{font-size:22px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.supabaseCdnFailed=true"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 </head>
 <body>
 <header><div><div class="brand"><span>JF</span> Nord · Accounts</div><div class="sub">Zentrale Benutzerübersicht</div></div><div class="row"><a href="./" style="color:var(--tx);text-decoration:none">← Zurück zum Programm</a><button id="logout" class="sec" style="display:none">Abmelden</button></div></header>
