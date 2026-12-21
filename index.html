@@ -622,11 +622,10 @@ function rFz(){
     el("div",{className:"rst"},el("b",{text:n}),el("span",{text:t})),
     el("button",{className:"sec",text:"Fahrzeug wechseln",on:{click(){setVeh("");render()}}})));
   const st=el("div",{className:"card"});
-  if(S.rueckmeldung===false){st.append(el("div",{className:"mu",text:"Rückmeldungen sind derzeit durch einen Administrator deaktiviert."}));box.append(st,paSection(v.id));return box}
   if(m&&m.vehicles.includes(v.id))st.append(el("h3",{text:"Einsatz: "+m.title}),el("div",{className:"mu",text:m.desc}));
   st.append(el("h3",{text:"Status melden"}),
     el("div",{className:"sgrid"},...Object.entries(FMS).map(([k,[l,cl]])=>el("button",{className:"sb "+cl,text:k+" – "+l,on:{click(){send("Status "+k+" – "+l,+k)}}}))));
-  if(m&&m.vehicles.includes(v.id)){
+  if(m&&m.vehicles.includes(v.id)&&S.rueckmeldung!==false){
     const tx=el("textarea",{placeholder:"Freitext an die Leitstelle",style:"margin-top:12px"});
     st.append(tx,el("button",{text:"Senden",on:{click(){if(tx.value.trim()){send(tx.value.trim(),0);tx.value=""}}}}));
   }
@@ -1323,7 +1322,7 @@ function rSet(){
   const logoBox=el("div",{className:"fld"},el("label",{className:"fl",text:"Logo für alle Seiten"}),...(S.logo?[el("img",{src:S.logo,alt:"Aktuelles Logo",style:"display:block;max-width:180px;max-height:100px;object-fit:contain;margin:8px 0 12px;background:#fff;padding:6px;border-radius:8px"})]:[]),el("div",{className:"row"},el("button",{className:"sec",text:S.logo?"Logo ändern":"Logo auswählen",on:{click(){logoFile.click()}}}),...(S.logo?[el("button",{className:"sec",text:"Logo entfernen",on:{click(){S.logo="";saveS().then(ok=>{if(ok)render()})}}})]:[]),logoFile),el("div",{className:"mu",text:"Das Logo wird nach dem Speichern auf allen Seiten oben angezeigt. Empfehlung: PNG mit transparentem Hintergrund."}));
   return el("div",{},
     sec("allg","Allgemein",true,
-      chk(rueck,"Rückmeldungen aktivieren (Fahrzeugstatus und Freitext)"),fld("Name der Wache / Titel des Einsatzbildschirms",ti),fld("Name der Leitstelle",li),fld("Farbschema",apple(th)),fld("Akzentfarbe",swatches(ak,AKZENT),"Färbt Knöpfe, aktive Seite und Markierungen. Standard ist Rot."),chk(dtog," Dienstbuch anzeigen (Dienste, Anwesenheit, Jahresübersicht)"),fld("Modus",apple(mo),"Im normalen Dienst werden Leitstelle, Atemschutz, Einsatzbildschirm, Nachschlagen und Statistik ausgeblendet. Die Daten bleiben erhalten.")),
+      chk(rueck,"Freitext-Rückmeldungen aktivieren (Statusmeldungen bleiben immer aktiv)"),fld("Name der Wache / Titel des Einsatzbildschirms",ti),fld("Name der Leitstelle",li),fld("Farbschema",apple(th)),fld("Akzentfarbe",swatches(ak,AKZENT),"Färbt Knöpfe, aktive Seite und Markierungen. Standard ist Rot."),chk(dtog," Dienstbuch anzeigen (Dienste, Anwesenheit, Jahresübersicht)"),fld("Modus",apple(mo),"Im normalen Dienst werden Leitstelle, Atemschutz, Einsatzbildschirm, Nachschlagen und Statistik ausgeblendet. Die Daten bleiben erhalten.")),
     sec("logo","Logo",false,logoBox),
     sec("ton","Einsatz-Ton",false,
       fld("Alarmton bei neuem Einsatz",gs),
