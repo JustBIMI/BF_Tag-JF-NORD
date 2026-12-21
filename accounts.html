@@ -14,7 +14,7 @@ main{max-width:1100px;margin:20px auto;padding:0 12px}.card{background:var(--car
 h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}
 input,select,button{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);max-width:100%}
 button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}button.sec{background:var(--bd);color:var(--tx)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:190px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:190px}.account-logo{width:54px;height:54px;object-fit:contain;flex:0 0 54px;border-radius:8px;background:#fff;padding:3px}
 #login{max-width:440px;margin:8vh auto}#login input{width:100%;margin:5px 0 12px}#login button{width:100%}
 .muted{color:var(--mu);font-size:13px}.status{margin-top:10px;color:var(--mu)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
@@ -38,7 +38,7 @@ button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}
 <section id="app">
 <div class="card"><h1>Account-Übersicht</h1><div class="muted">Alle Benutzerkonten, Rollen und Anmeldezeiten. Diese Seite ist nur für Administratoren zugänglich.</div>
 <div class="stats"><div class="stat"><b id="total">–</b><span>Konten gesamt</span></div><div class="stat"><b id="active">–</b><span>Aktiv</span></div><div class="stat"><b id="inactive">–</b><span>Nicht aktiv</span></div></div>
-<div class="row"><input id="search" type="search" placeholder="Name oder E-Mail suchen …"><select id="filter"><option value="all">Alle Konten</option><option value="active">Nur aktive</option><option value="inactive">Nur nicht aktive</option></select><button id="refresh" class="sec">Aktualisieren</button></div>
+<div class="row"><img class="account-logo" src="./favicon.svg" alt="JF Nord Logo"><input id="search" type="search" placeholder="Name oder E-Mail suchen …"><select id="filter"><option value="all">Alle Konten</option><option value="active">Nur aktive</option><option value="inactive">Nur nicht aktive</option></select><button id="refresh" class="sec">Aktualisieren</button></div>
 <div id="loadStatus" class="status"></div></div>
 <div class="card"><div class="tablewrap"><table><thead><tr><th>Name</th><th>E-Mail-Adresse</th><th>Rolle</th><th>Status</th><th>Zugang erstellt</th><th>Letzte Anmeldung</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Noch keine Daten geladen.</td></tr></tbody></table></div>
 <p class="muted">„Letzte Anmeldung“ zeigt den letzten erfolgreichen Login. Wenn noch kein Login stattgefunden hat, steht dort „Noch nie angemeldet“.</p></div>
