@@ -344,7 +344,7 @@ const applyTheme=()=>{document.documentElement.dataset.theme=S.theme;document.ti
 
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";view=h||(fallbackView());if(!TABS.some(t=>t[0]===view))view=fallbackView();if(!tabAllowed(view))view=fallbackView();render()}
 function fallbackView(){if(bfProfile&&bfProfile.role==="jugend")return "fahrzeug";const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
-const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["einstellungen","account"]]];function nav(){const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);const kinder=[];abt.forEach(([titel,t],i)=>{if(i>0)kinder.push(el("span",{className:"sep"}));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),el("div",{className:"abtl"},...t.map(link))));});if(bfProfile&&bfProfile.role==="admin"){kinder.push(el("a",{href:"./accounts.html",target:"_blank",text:"Accounts",title:"Benutzerkonten und Anmeldezeiten"}));}if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";}
+const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["einstellungen","account"]]];function nav(){const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);const kinder=[];abt.forEach(([titel,t],i)=>{if(i>0)kinder.push(el("span",{className:"sep"}));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),el("div",{className:"abtl"},...t.map(link))));});if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";}
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
 function renderMain(){
@@ -1283,7 +1283,33 @@ function swatches(sel,farben){
 function rAccount(){
   const p=bfProfile||{},u=bfUser||{};
   const logout=el("button",{text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}});
-  return el("div",{},el("div",{className:"card"},el("h2",{text:"Mein Account"}),el("div",{className:"item"},el("span",{className:"mu",text:"Name"}),el("b",{text:p.name||"–"})),el("div",{className:"item"},el("span",{className:"mu",text:"E-Mail-Adresse"}),el("b",{text:p.email||u.email||"–"})),el("div",{className:"item"},el("span",{className:"mu",text:"Rolle"}),el("b",{text:p.role||"–"})),el("div",{className:"item"},el("span",{className:"mu",text:"Kontostatus"}),el("b",{text:p.active?"Aktiv":"Nicht aktiv"})),el("div",{className:"row",style:"margin-top:14px"},logout)));
+  const root=el("div",{},el("div",{className:"card"},el("h2",{text:"Mein Account"}),el("div",{className:"item"},el("span",{className:"mu",text:"Name"}),el("b",{text:p.name||"–"})),el("div",{className:"item"},el("span",{className:"mu",text:"E-Mail-Adresse"}),el("b",{text:p.email||u.email||"–"})),el("div",{className:"item"},el("span",{className:"mu",text:"Rolle"}),el("b",{text:p.role||"–"})),el("div",{className:"item"},el("span",{className:"mu",text:"Kontostatus"}),el("b",{text:p.active?"Aktiv":"Nicht aktiv"})),el("div",{className:"row",style:"margin-top:14px"},logout)));
+  if(p.role==="admin"){
+    const status=el("p",{className:"mu",text:"Benutzerkonten werden geladen …"});
+    const body=el("div",{},status);
+    const refresh=el("button",{className:"sec",text:"Aktualisieren",on:{click:loadAccounts}});
+    async function loadAccounts(){
+      refresh.disabled=true;status.textContent="Benutzerkonten werden geladen …";
+      try{
+        const {data,error}=await sb.functions.invoke("admin-users",{body:{action:"list"}});
+        if(error||!Array.isArray(data?.users))throw new Error(data?.error||error?.message||"Die Benutzerkonten konnten nicht geladen werden.");
+        const list=data.users;
+        status.textContent=list.length+" Benutzerkonten gefunden.";
+        const table=el("div",{style:"overflow-x:auto"});
+        const rows=[el("tr",{},...["Name","E-Mail","Rolle","Status","Erstellt","Letzte Anmeldung"].map(t=>el("th",{text:t,style:"text-align:left;padding:9px;border-bottom:1px solid var(--bd)"})))];
+        for(const x of list){
+          const vals=[x.name||"–",x.email||"–",({admin:"Administrator",betreuer:"Betreuer",jugend:"Jugend",viewer:"Nur ansehen"}[x.role]||x.role||"–"),x.active?"Aktiv":"Nicht aktiv",x.created_at?new Date(x.created_at).toLocaleString("de-DE"):"–",x.last_sign_in_at?new Date(x.last_sign_in_at).toLocaleString("de-DE"):"Noch nie"];
+          rows.push(el("tr",{},...vals.map(v=>el("td",{text:String(v),style:"padding:9px;border-bottom:1px solid var(--bd);vertical-align:top"}))));
+        }
+        table.append(el("table",{style:"width:100%;border-collapse:collapse;min-width:680px"},el("tbody",{},...rows)));
+        body.replaceChildren(status,table);
+      }catch(e){status.textContent="Fehler: "+(e.message||"Benutzerkonten konnten nicht geladen werden.");}
+      finally{refresh.disabled=false;}
+    }
+    root.append(el("div",{className:"card"},el("h2",{text:"Benutzerkonten"}),el("p",{className:"mu",text:"Übersicht aller Konten, Rollen und letzten Anmeldungen. Nur lesbar."}),el("div",{className:"row"},refresh),body));
+    loadAccounts();
+  }
+  return root;
 }
 function rSet(){
   const ti=el("input",{value:S.title,on:{change(){S.title=ti.value.trim()||"Feuerwehr Leitstelle";applyTheme();saveS()}}});
