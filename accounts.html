@@ -24,7 +24,7 @@ button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}
 .empty{text-align:center;padding:28px;color:var(--mu)}#app{display:none}
 @media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat b{font-size:21px}h1{font-size:22px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.supabaseCdnFailed=true"></script>
 </head>
 <body>
 <header><div><div class="brand"><span>JF</span> Nord · Accounts</div><div class="sub">Zentrale Benutzerübersicht</div></div><div class="row"><a href="./" style="color:var(--tx);text-decoration:none">← Zurück zum Programm</a><button id="logout" class="sec" style="display:none">Abmelden</button></div></header>
@@ -33,7 +33,7 @@ button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}
 <h1>Accounts</h1><p class="muted">Bitte mit einem aktiven Administratorkonto anmelden.</p>
 <label for="email">E-Mail-Adresse</label><input id="email" type="email" autocomplete="username" placeholder="E-Mail-Adresse">
 <label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" placeholder="Passwort">
-<button id="loginBtn">Anmelden</button><div id="loginStatus" class="status"></div>
+<button id="loginBtn" type="button">Anmelden</button><div id="loginStatus" class="status" role="status" aria-live="polite"></div>
 </section>
 <section id="app">
 <div class="card"><h1>Account-Übersicht</h1><div class="muted">Alle Benutzerkonten, Rollen und Anmeldezeiten. Diese Seite ist nur für Administratoren zugänglich.</div>
@@ -47,7 +47,7 @@ button{background:var(--rd);border:0;color:white;font-weight:700;cursor:pointer}
 <script>
 const URL="https://axdoxbdrecotfeurgpip.supabase.co";
 const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4ZG94YmRyZWNvdGZldXJncGlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTU3NzIsImV4cCI6MjExMzI3MTc3Mn0.qgoIoGBzeISQoVbj3AKV6jBT-GE7Vh1k-YGKU86w3eY";
-const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+if(!window.supabase?.createClient){$("loginStatus").textContent="Die Anmeldefunktion konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden."; $("loginBtn").disabled=true; throw new Error("Supabase-Bibliothek nicht geladen");}\nconst sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let users=[];
 const roleName={admin:"Administrator",betreuer:"Betreuer",jugend:"Jugend",viewer:"Nur ansehen",unbekannt:"Unbekannt"};
 const date=v=>v?new Date(v).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):"Noch nie angemeldet";
@@ -72,7 +72,7 @@ async function enter(){
  users=data.users;$("login").style.display="none";$("app").style.display="block";$("logout").style.display="inline-block";
  $("total").textContent=users.length;$("active").textContent=users.filter(u=>u.active).length;$("inactive").textContent=users.filter(u=>!u.active).length;$("loadStatus").textContent="";draw();
 }
-$("loginBtn").onclick=async()=>{const btn=$("loginBtn");btn.disabled=true;$("loginStatus").textContent="Anmeldung läuft …";const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});btn.disabled=false;if(error){$("loginStatus").textContent="E-Mail-Adresse oder Passwort ist falsch.";return}await enter()};
+$("loginBtn").addEventListener("click",async()=>{const btn=$("loginBtn");if(btn.disabled)return;btn.disabled=true;$("loginStatus").textContent="Anmeldung läuft …";try{const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginStatus").textContent=error.message==="Invalid login credentials"?"E-Mail-Adresse oder Passwort ist falsch.": "Anmeldung fehlgeschlagen: "+error.message;return;}await enter();}catch(e){$("loginStatus").textContent="Fehler bei der Anmeldung: "+(e?.message||"Bitte Seite neu laden.");}finally{btn.disabled=false;}});
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
 $("logout").onclick=async()=>{await sb.auth.signOut();showLogin("Du wurdest abgemeldet.")};
 $("refresh").onclick=load;$("search").oninput=draw;$("filter").onchange=draw;
