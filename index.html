@@ -13,23 +13,11 @@
 :root[data-theme="light"]{--bg:#f4f4f6;--card:#fff;--tx:#1a1a1f;--mu:#666;--bd:#d8d8de;--rd:#c8102e}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-nav{position:sticky;display:flex;overflow-x:auto;overflow-y:hidden;gap:5px;padding:7px 10px;background:var(--card);border-bottom:1px solid var(--bd);top:env(safe-area-inset-top,0px);z-index:5;scrollbar-width:none;scroll-behavior:smooth;isolation:isolate}
+nav{position:sticky;display:flex;overflow-x:auto;overflow-y:hidden;gap:5px;padding:7px 10px;background:var(--card);border-bottom:1px solid var(--bd);top:env(safe-area-inset-top,0px);z-index:5;scrollbar-width:none;isolation:isolate}
 nav .sep{flex:0 0 1px;background:var(--bd);margin:10px 6px}
-nav a{position:relative;z-index:2;flex:0 0 auto;text-align:center;color:var(--mu);text-decoration:none;padding:10px 14px;font-weight:650;font-size:14px;border:0;border-radius:999px;background:transparent;transition:color .18s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
-nav a.on{color:#fff;background:transparent;box-shadow:none}
-nav a:active{transform:scale(.97)}
-nav .nav-pill{position:absolute;z-index:1;left:0;top:0;display:block;pointer-events:none;border-radius:999px;background:var(--rd);transition:transform .38s cubic-bezier(.22,.8,.25,1),width .28s cubic-bezier(.22,.8,.25,1),height .2s ease;will-change:transform,width}
-button{transition:filter .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .16s cubic-bezier(.2,.8,.2,1)}
-button:active{transform:scale(.97)}
+nav a{flex:0 0 auto;text-align:center;color:var(--mu);text-decoration:none;padding:10px 14px;font-weight:650;font-size:14px;border:0;border-radius:999px;background:transparent}
+nav a.on{color:#fff;background:var(--rd);box-shadow:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--rd);outline-offset:3px}
-.tgl,.chips label{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
-.tgl:active .tglt{transform:scale(1.035)}
-.tglt{transition:background-color .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
-.tglt::after{transition:transform .28s cubic-bezier(.22,.8,.25,1),width .18s ease}
-.tgl:active .tglt::after{width:26px}
-
-input[type="search"]{width:42px;min-width:42px;transition:width .28s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-input[type="search"]:focus,input[type="search"]:not(:placeholder-shown){width:min(100%,320px);box-shadow:0 5px 20px rgba(0,0,0,.12)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 main{max-width:900px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.16)}
@@ -358,7 +346,7 @@ const applyTheme=()=>{document.documentElement.dataset.theme=S.theme;document.ti
 
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";view=h||(fallbackView());if(!TABS.some(t=>t[0]===view))view=fallbackView();if(!tabAllowed(view))view=fallbackView();render()}
 function fallbackView(){if(bfProfile&&bfProfile.role==="jugend")return "fahrzeug";const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
-const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["einstellungen","account"]]];function nav(){const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));const pill=n.querySelector(".nav-pill")||el("span",{className:"nav-pill","aria-hidden":"true"});const hadPill=pill.isConnected;const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);const kinder=[];abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}n.replaceChildren(...kinder,pill);n.style.display=view==="anzeige"?"none":"flex";const active=n.querySelector("a.on");if(active){const move=()=>{const nr=n.getBoundingClientRect(),ar=active.getBoundingClientRect();pill.style.width=ar.width+"px";pill.style.height=ar.height+"px";pill.style.transform="translate3d("+(ar.left-nr.left+n.scrollLeft)+"px,"+(ar.top-nr.top+n.scrollTop)+"px,0)"};if(!hadPill){pill.style.transition="none";move();requestAnimationFrame(()=>{pill.style.transition="";move()})}else requestAnimationFrame(move);}}
+const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["einstellungen","account"]]];function nav(){const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);const kinder=[];abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";}
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
 function renderMain(){
