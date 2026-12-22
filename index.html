@@ -316,7 +316,29 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <main id="app"></main><section id="authGate" style="display:none"></section>
 <div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.18</div>
 <script>
-const fixedAppVersion=document.getElementById("appVersion");if(fixedAppVersion){document.documentElement.appendChild(fixedAppVersion);fixedAppVersion.style.setProperty("position","fixed","important");fixedAppVersion.style.setProperty("left","max(12px, env(safe-area-inset-left, 0px))","important");fixedAppVersion.style.setProperty("bottom","max(10px, env(safe-area-inset-bottom, 0px))","important");fixedAppVersion.style.setProperty("top","auto","important");fixedAppVersion.style.setProperty("right","auto","important");fixedAppVersion.style.setProperty("z-index","2147483647","important");fixedAppVersion.style.setProperty("transform","none","important");fixedAppVersion.style.setProperty("pointer-events","none","important");}
+const fixedAppVersion=document.getElementById("appVersion");
+if(fixedAppVersion){
+  document.documentElement.appendChild(fixedAppVersion);
+  const pinAppVersion=()=>{
+    const vv=window.visualViewport;
+    const bottom=vv?vv.offsetTop+vv.height:window.innerHeight;
+    const left=vv?vv.offsetLeft:0;
+    fixedAppVersion.style.setProperty("position","absolute","important");
+    fixedAppVersion.style.setProperty("top",(window.scrollY+bottom-24)+"px","important");
+    fixedAppVersion.style.setProperty("left",(window.scrollX+left+12)+"px","important");
+    fixedAppVersion.style.setProperty("bottom","auto","important");
+    fixedAppVersion.style.setProperty("right","auto","important");
+    fixedAppVersion.style.setProperty("z-index","2147483647","important");
+    fixedAppVersion.style.setProperty("transform","none","important");
+  };
+  pinAppVersion();
+  window.addEventListener("scroll",pinAppVersion,{passive:true});
+  window.addEventListener("resize",pinAppVersion,{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("scroll",pinAppVersion,{passive:true});
+    window.visualViewport.addEventListener("resize",pinAppVersion,{passive:true});
+  }
+}
 let bfUser=null,bfProfile=null;
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
 const S={title:"Feuerwehr Leitstelle",leitstelle:"Leitstelle",gong:"fw",sound:true,theme:"red",arten:["Brand","Technische Hilfe","Gefahrgut","Sonstiges"],paMin:30,paBar:100,paInt:10,paSnd:"tm",paDur:0,paAsk:25,paBeep:true,paMon:true,soundAll:true,rueckmeldung:true,paRem:"beep",modus:"bftag",akzent:"rot",logo:""};
