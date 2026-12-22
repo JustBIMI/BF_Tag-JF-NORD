@@ -307,14 +307,14 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 .ph h1{font-size:34px}
 @media(max-width:600px){.ph h1{font-size:30px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}#appVersion{position:fixed;left:12px;bottom:10px;z-index:25;color:var(--mu);font:600 11px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:.72;pointer-events:none}@media(max-width:600px){#appVersion{left:8px;bottom:8px;font-size:10px}}@media print{#appVersion{display:none!important}}</style></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}#appVersion{position:fixed!important;left:max(12px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9999;color:rgba(255,255,255,.88);font:650 11px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:1;pointer-events:none;white-space:nowrap}@media(max-width:600px){#appVersion{left:max(9px,env(safe-area-inset-left,0px));bottom:max(9px,env(safe-area-inset-bottom,0px));font-size:11px}}@media print{#appVersion{display:none!important}}</style></head>
 <body>
 <nav id="nav"></nav>
 <div id="loading" class="loading"><div class="loadbox"><div class="spinner"></div>App wird geladen …</div></div>
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version">2.4.3.16</div>
+<div id="appVersion" aria-label="App-Version">2.4.3.17</div>
 <script>
 let bfUser=null,bfProfile=null;
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
