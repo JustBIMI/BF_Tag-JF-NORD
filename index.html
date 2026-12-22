@@ -15,20 +15,13 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 nav{display:flex;overflow-x:auto;gap:5px;padding:7px 10px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;scrollbar-width:none;scroll-behavior:smooth}
 nav .sep{flex:0 0 1px;background:var(--bd);margin:10px 6px}
-nav a{flex:0 0 auto;text-align:center;color:var(--mu);text-decoration:none;padding:10px 14px;font-weight:650;font-size:14px;border:0;border-radius:999px;transition:background .28s cubic-bezier(.2,.8,.2,1),color .2s,transform .18s;transform-origin:center}
-nav a:active{transform:scale(.94)}
+nav a{flex:0 0 auto;text-align:center;color:var(--mu);text-decoration:none;padding:10px 14px;font-weight:650;font-size:14px;border:0;border-radius:999px;transition:background .18s ease,color .18s ease}
 nav a.on{color:#fff;background:var(--rd);box-shadow:0 3px 12px color-mix(in srgb,var(--rd) 28%,transparent)}
-nav .abt{transform-origin:var(--menu-origin,center);animation:menu-arrive .24s cubic-bezier(.2,.8,.2,1) both}
-@keyframes menu-arrive{from{opacity:.75;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
-button{transition:filter .15s,transform .16s,box-shadow .2s}
-button:active{transform:scale(.96)}
+button{transition:filter .15s,background-color .15s,border-color .15s,box-shadow .15s}
 button:focus-visible,a:focus-visible{outline:2px solid var(--rd);outline-offset:3px}
-.tgl,.chips label{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-.tgl:active,.chips label:active{transform:scale(.97)}
+.tgl,.chips label{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
 input[type="search"]{width:42px;min-width:42px;transition:width .28s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 input[type="search"]:focus,input[type="search"]:not(:placeholder-shown){width:min(100%,320px);box-shadow:0 5px 20px rgba(0,0,0,.12)}
-main{animation:page-handoff .22s ease both}
-@keyframes page-handoff{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 main{max-width:900px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.16)}
