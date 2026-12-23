@@ -320,7 +320,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.37</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.36</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -1151,7 +1151,7 @@ function rPlan(){
   const bar=el("div",{className:"card noprint"},el("h2",{text:printMode?"Druckansicht (DIN A4)":"Dienstplan"}),el("div",{className:"mu",text:bfZeitraum(),style:"margin-bottom:10px"}),
     el("div",{className:"row"},el("button",{text:"🖨️ Drucken",on:{click(){window.print()}}})),
     el("div",{className:"mu",text:"Mit „Drucken“ öffnet sich der Druckdialog. Dort kannst du einen Drucker auswählen oder den Dienstplan als PDF speichern."}));
-  sheet.append(el("div",{className:"sh"},...(S.logo?[el("img",{src:S.logo,alt:"Logo",style:"max-width:130px;max-height:55px;object-fit:contain;display:block;margin-bottom:8px"})]:[]),el("h1",{text:S.title+" – Dienstplan"}),el("div",{text:bfZeitraum()})));
+  sheet.append(el("div",{className:"sh"},...(S.logo?[el("img",{src:S.logo,alt:"Logo",style:"max-width:130px;max-height:55px;object-fit:contain;display:block;margin-bottom:8px"})]:[]),el("h1",{text:S.title+" – Dienstplan"}),el("div",{className:"mu",text:S.leitstelle||"Leitstelle",style:"font-weight:600;margin-top:2px"}),el("div",{text:bfZeitraum()})));
   const planAnwesenheit=r=>{const a=(V.anwesenheit||[]).find(x=>x.id==="bf-"+bfTagKey())||{},st=(a.status||{})[r.id]||((a.att||[]).includes(r.id)?"da":"nicht");return st==="da"?"Da":"Nicht da"};
   const th=(...c)=>el("tr",{},...c.map(x=>el("th",{text:x})));
   const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r))):["–"];
