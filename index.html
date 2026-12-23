@@ -320,7 +320,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.38</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.39</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -390,7 +390,7 @@ function renderMain(){
   if((view==="fahrzeug"||view==="atemschutz"||view==="dienste")&&app.dataset.v===view){const ae=document.activeElement;if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")&&app.contains(ae))return}
   app.dataset.v=view;
   const content={leitstelle:rLeit,nachschlag:rNach,dienstplan:rDienst,plan:rPlan,statistik:rStat,dienste:rDienste,atemschutz:rPa,anzeige:rAnz,fahrzeug:rFz,einstellungen:rSet,users:rUsers,account:rAccount}[view]();
-  app.replaceChildren(...(view==="anzeige"?[content]:[el("div",{className:"ph"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("h1",{text:(TABS.find(t=>t[0]===view)||["",""])[1]})),el("span",{className:"mu",text:S.title+" · "+S.leitstelle})),content]));
+  app.replaceChildren(...(view==="anzeige"||view==="users"?[content]:[el("div",{className:"ph"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("h1",{text:(TABS.find(t=>t[0]===view)||["",""])[1]})),el("span",{className:"mu",text:S.title+" · "+S.leitstelle})),content]));
 
   if(KEEP[view])KEEP[view]();
 }
@@ -1365,8 +1365,9 @@ function rAccount(){
 }
 function rUsers(){
   const root=el("div",{});
+  const brandHeader=el("div",{className:"ph"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("h1",{text:"Benutzerverwaltung"})),el("span",{className:"mu",text:(S.title||"Feuerwehr Leitstelle")+" · "+(S.leitstelle||"Leitstelle")}));
   const gateCard=el("div",{className:"card"});
-  root.append(gateCard);
+  root.append(brandHeader,gateCard);
   const gateStatus=el("p",{className:"mu",text:"Sperre wird geprüft …"});
   async function gateCall(body){
     const {data,error}=await sb.functions.invoke("admin-users-gate",{body});
@@ -1434,7 +1435,7 @@ function rUsers(){
       finally{createBtn.disabled=false}
     };
     createCard.append(el("h2",{text:"Neuen Benutzer anlegen"}),el("p",{className:"mu",text:"Das Konto wird direkt in Supabase erstellt. Die E-Mail-Adresse dient als Anmeldename. Das Startpasswort muss mindestens 8 Zeichen haben."}),el("label",{className:"fl",text:"Name"}),createName,el("label",{className:"fl",text:"E-Mail-Adresse"}),createEmail,el("label",{className:"fl",text:"Startpasswort"}),createPassword,el("label",{className:"fl",text:"Rolle"}),createRole,createBtn,createMsg);
-    root.replaceChildren(createCard,card);
+    root.replaceChildren(brandHeader,createCard,card);
     async function loadAccounts(){
       refresh.disabled=true;status.textContent="Benutzerkonten werden geladen …";
       try{
