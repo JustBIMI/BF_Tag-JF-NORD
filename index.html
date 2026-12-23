@@ -407,11 +407,12 @@ function rLeit(){
  const updateY=()=>{personRow.style.display=/brand/i.test(art.value)?"flex":"none";if(personRow.style.display==="none")person.checked=false};art.addEventListener("change",updateY);updateY();
  const chips=el("div",{className:"chips",id:"chips"});
  const create=async(printIt)=>{
+  const printWindow=printIt?window.open("","_blank"):null;if(printIt&&!printWindow){toast("Bitte Pop-ups für diese Seite erlauben.");return}
   const vehicles=[...chips.querySelectorAll("input:checked")].map(i=>i.value);
-  if(!t.value.trim()||!vehicles.length){toast("Bitte Stichwort eingeben und mindestens ein Fahrzeug wählen.");return}
+  if(!t.value.trim()||!vehicles.length){if(printWindow)printWindow.close();toast("Bitte Stichwort eingeben und mindestens ein Fahrzeug wählen.");return}
   const mission={title:t.value.trim(),address:address.value.trim(),desc:d.value.trim(),vehicles,art:art.value||(S.arten[0]||""),withPersons:!!person.checked,bfNo:nextEinsatznummer(),bfTagKey:bfTagKey(),status:"active",ts:Date.now()};
-  const ok=await save("missions",uid(),mission);if(!ok)return;
-  if(S.sound){lastLocalBeep=Date.now();beep()}if(printIt)printAlarmDepesche(mission);
+  const ok=await save("missions",uid(),mission);if(!ok){if(printWindow)printWindow.close();return}
+  if(S.sound){lastLocalBeep=Date.now();beep()}if(printIt)printAlarmDepesche(mission,printWindow);
   t.value=address.value=d.value="";person.checked=false;chips.querySelectorAll("input").forEach(i=>i.checked=false);
  };
  return el("div",{},
@@ -458,8 +459,8 @@ const bfTagKey=()=>S.bfStart||localDateKey();
 const nextEinsatznummer=()=>{const a=V.missions.filter(m=>m.bfTagKey===bfTagKey()).map(m=>+m.bfNo||0);return Math.max(0,...a)+1};
 const bfZeitraum=()=>S.bfStart&&S.bfEnd?new Date(S.bfStart+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+" bis "+new Date(S.bfEnd+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):"Berufsfeuerwehrtag – Zeitraum noch nicht festgelegt";
 const escHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function printAlarmDepesche(m){
- const w=window.open("","_blank");if(!w){toast("Bitte Pop-ups für diese Seite erlauben.");return}
+function printAlarmDepesche(m,preopened){
+ const w=preopened||window.open("","_blank");if(!w){toast("Bitte Pop-ups für diese Seite erlauben.");return}
  const d=new Date(m.ts),n=String(m.bfNo||1).padStart(3,"0"),datum=d.toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
  const logo=S.logo?'<img class="logo" src="'+escHtml(S.logo)+'" alt="Logo">':"";
  const fahrzeuge=(m.vehicles||[]).map(id=>'<li>'+escHtml(vname(id))+'</li>').join("");
