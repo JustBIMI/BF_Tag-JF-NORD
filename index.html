@@ -1161,7 +1161,7 @@ function rPlan(){
   }
   const pool=V.roster.filter(r=>!V.vehicles.some(v=>v.id===r.vid)).sort((a,b)=>(a.typ==="b"?0:1)-(b.typ==="b"?0:1));
   if(pool.length)sheet.append(el("section",{className:"pv"},el("h2",{text:"Mannschaftspool"}),
-    el("table",{},th("Name","Anwesenheit"),...pool.map(r=>el("tr",{},el("td",{},...nm([r])),el("td",{text:typL(r)}))))));
+    el("table",{},th("Name","Anwesenheit"),...pool.map(r=>el("tr",{},el("td",{},...nm([r])),el("td",{text:planAnwesenheit(r)}))))));
   return el("div",{},bar,...(printMode?[]:[el("div",{className:"screenplan"},...planCards())]),sheet);
 }
 
