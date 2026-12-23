@@ -36,7 +36,7 @@ button.sec{background:var(--bd);color:var(--tx)}button.ok{background:#1a7f37}
 .chips label,.chips button{border:1px solid var(--bd);border-radius:18px;padding:6px 12px;cursor:pointer;background:var(--bg);color:var(--tx);font-weight:400}
 .chips label:has(input:checked),.chips button.on{background:var(--rd);color:#fff;border-color:var(--rd)}
 .chips input{display:none}
-.agt{background:#d5d9e0;color:#111;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:700}
+.presence-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--bd)}.presence-name{font-weight:500}.presence-select{max-width:175px;min-width:145px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}.pn .agt{margin-left:6px;vertical-align:middle}.agt{background:#d5d9e0;color:#111;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:700}
 .vc2{border:1px solid var(--bd);border-radius:8px;margin-bottom:10px;overflow:hidden}
 .vh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bd);gap:8px;flex-wrap:wrap}
 .pr{display:grid;grid-template-columns:minmax(100px,38%) 1fr auto;gap:8px;align-items:center;padding:7px 12px;border-top:1px solid var(--bd)}
@@ -791,7 +791,9 @@ let dienstJahr=new Date().getFullYear(),dienstOffen="",dienstDel="",dienstFilter
 let dienstDraft={art:DIENST_ARTEN[0],name:"",date:"",start:"18:30",end:"21:00",scan:""};
 const dienstRO=()=>typeof isViewer==="function"&&isViewer();
 /* Anwesenheit liegt in eigener Sammlung "anwesenheit" (Jugendliche dürfen sie nicht lesen). */
-const dienstAtt=d=>{const a=(V.anwesenheit||[]).find(x=>x.id===d.id);return a&&Array.isArray(a.att)?a.att:[]};
+const dienstAnw=d=>(V.anwesenheit||[]).find(x=>x.id===d.id)||{};
+const dienstStatus=(d,id)=>{const a=dienstAnw(d);return a.status&&a.status[id]||((a.att||[]).includes(id)?"da":"offen")};
+const dienstAtt=d=>{const a=dienstAnw(d);return a.status?Object.keys(a.status).filter(id=>a.status[id]==="da"):(Array.isArray(a.att)?a.att:[])};
 const dienstUhr=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
 function dienstStd(d){
   const [sh,sm]=(d.start||"00:00").split(":").map(Number),[eh,em]=(d.end||"00:00").split(":").map(Number);
@@ -855,13 +857,17 @@ function dienstKarte(d){
     body.append(ctl);
   }
   const boxes=V.roster.slice().sort((a,b)=>fullName(a).localeCompare(fullName(b),"de")).map(r=>{
-    const cb=el("input",{type:"checkbox",checked:dienstAtt(d).includes(r.id),disabled:ro,on:{change(){
-      const att=new Set(dienstAtt(d));cb.checked?att.add(r.id):att.delete(r.id);
-      save("anwesenheit",d.id,{att:[...att]});
-    }}});
-    return el("label",{className:"tgl"},cb,el("span",{className:"tglt"}),el("span",{className:"tgltx",text:fullName(r)}));
+    const status=dienstStatus(d,r.id);
+    const sel=el("select",{className:"presence-select",disabled:ro,on:{change(){
+      const a=dienstAnw(d),states={...(a.status||{})};states[r.id]=sel.value;
+      const att=Object.keys(states).filter(id=>states[id]==="da");
+      save("anwesenheit",d.id,{...a,status:states,att});
+    }}},...[
+      ["offen","Nicht eingetragen"],["da","Da"],["nicht","Nicht da"],["entschuldigt","Entschuldigt"]
+    ].map(([value,label])=>el("option",{value,text:label,selected:value===status})));
+    return el("div",{className:"presence-row"},el("span",{className:"presence-name",text:fullName(r)}),sel);
   });
-  body.append(el("h3",{text:"Anwesend"}),...(boxes.length?boxes:[el("div",{className:"mu",text:"Noch keine Personen angelegt."})]));
+  body.append(el("h3",{text:"Anwesenheit"}),...(boxes.length?boxes:[el("div",{className:"mu",text:"Noch keine Personen angelegt."})]));
   if(d.scan)body.append(el("h3",{text:"Dienstplan-Foto"}),el("img",{src:d.scan,style:"max-width:100%;border-radius:8px;margin-top:4px"}));
   if(!ro)body.append(el("div",{className:"row",style:"margin-top:12px"},
     el("button",{className:"sec sm",text:dienstDel===d.id?"Wirklich löschen? Nochmal tippen":"Dienst löschen",on:{click(){
@@ -1114,19 +1120,19 @@ function rPlan(){
     el("div",{className:"mu",text:"Mit „Drucken“ öffnet sich der Druckdialog. Dort kannst du einen Drucker auswählen oder den Dienstplan als PDF speichern."}));
   sheet.append(el("div",{className:"sh"},...(S.logo?[el("img",{src:S.logo,alt:"Logo",style:"max-width:130px;max-height:55px;object-fit:contain;display:block;margin-bottom:8px"})]:[]),el("h1",{text:S.title+" – Dienstplan"}),el("div",{text:new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})})));
   const th=(...c)=>el("tr",{},...c.map(x=>el("th",{text:x})));
-  const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r))):["–"];
+  const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r),...(r.agt?[el("span",{className:"agt",text:"AGT"})]:[]))):["–"];
   for(const v of V.vehicles){
     const rows=[],placed=new Set();
     for(const a of abt(v))for(const s of a.slots){
       const o=V.roster.filter(r=>r.vid===v.id&&slotOf(v,r)===s.id);o.forEach(r=>placed.add(r.id));
-      rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{},...nm(o)),el("td",{text:o.map(typL).filter(Boolean).join(", ")}),el("td",{text:o.some(r=>r.agt)?"AGT":""})));
+      rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{},...nm(o)),el("td",{text:o.map(typL).filter(Boolean).join(", ")})));
     }
-    V.roster.filter(r=>r.vid===v.id&&!placed.has(r.id)).forEach(r=>rows.push(el("tr",{},el("td",{text:"Ohne Platz"}),el("td",{text:r.role||""}),el("td",{},...nm([r])),el("td",{text:typL(r)}),el("td",{text:r.agt?"AGT":""}))));
-    sheet.append(el("section",{className:"pv"},el("h2",{text:v.call+(v.type?" ("+v.type+")":"")}),el("table",{},th("Abteil","Rolle","Name","Status","AGT"),...rows)));
+    V.roster.filter(r=>r.vid===v.id&&!placed.has(r.id)).forEach(r=>rows.push(el("tr",{},el("td",{text:"Ohne Platz"}),el("td",{text:r.role||""}),el("td",{},...nm([r])),el("td",{text:typL(r)}))));
+    sheet.append(el("section",{className:"pv"},el("h2",{text:v.call+(v.type?" ("+v.type+")":"")}),el("table",{},th("Abteil","Rolle","Name","Status"),...rows)));
   }
   const pool=V.roster.filter(r=>!V.vehicles.some(v=>v.id===r.vid)).sort((a,b)=>(a.typ==="b"?0:1)-(b.typ==="b"?0:1));
   if(pool.length)sheet.append(el("section",{className:"pv"},el("h2",{text:"Mannschaftspool"}),
-    el("table",{},th("Name","Status","AGT"),...pool.map(r=>el("tr",{},el("td",{},...nm([r])),el("td",{text:typL(r)}),el("td",{text:r.agt?"AGT":""}))))));
+    el("table",{},th("Name","Status"),...pool.map(r=>el("tr",{},el("td",{},...nm([r])),el("td",{text:typL(r)}))))));
   return el("div",{},bar,...(printMode?[]:[el("div",{className:"screenplan"},...planCards())]),sheet);
 }
 
