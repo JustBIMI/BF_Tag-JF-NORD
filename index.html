@@ -1215,7 +1215,7 @@ function rAnz(){
                 el("div",{className:"vi"},el("div",{},el("span",{className:"vc",text:v.call||"?"}),el("span",{className:"vt",text:v.type||""})),el("div",{className:"st",text:t}))),
               el("div",{className:"steps"},...[1,2,3,4].map(i=>el("i",{className:i<=LVL[c]?"on":""}))),
               crewEl(id))})))),
-      ...paBoxEl());
+      ...paBoxEl()));
     const fs=V.feedback.filter(x=>x.mid===m.id).sort((a,b)=>b.ts-a.ts).slice(0,5);
     w.append(el("div",{className:"tk"},...(fs.length?fs.map(x=>el("div",{className:"tkr"},el("span",{className:"tkt",text:hhmm(x.ts)}),el("b",{text:vname(x.vid)}),el("span",{text:x.text}))):[el("span",{text:"Warten auf Rückmeldungen …"})])));
     if(seen[m.id]&&Date.now()-seen[m.id]<8000)
