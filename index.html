@@ -1373,6 +1373,8 @@ function rSet(){
   const ak=el("select",{on:{change(){S.akzent=ak.value;saveS();applyTheme();render()}}},...[["rot","Rot (Standard)"],["orange","Orange"],["blau","Blau"],["gruen","Grün"],["violett","Violett"]].map(([v,l])=>el("option",{value:v,text:l,selected:v===(S.akzent||"rot")})));
   const dtog=el("input",{type:"checkbox",checked:S.dienstbuch!==false,on:{change(){S.dienstbuch=dtog.checked;saveS();render()}}});
   const mo=el("select",{on:{change(){S.modus=mo.value;saveS();if(!tabAllowed(view))location.hash="#"+(fallbackView());render()}}},...[["bftag","BF-Tag"],["dienst","Normaler Dienst"]].map(([v,l])=>el("option",{value:v,text:l,selected:v===(S.modus||"bftag")})));
+  const bfStart=el("input",{type:"date",value:S.bfStart||"",on:{change(){S.bfStart=bfStart.value;saveS();render()}}});
+  const bfEnd=el("input",{type:"date",value:S.bfEnd||"",on:{change(){S.bfEnd=bfEnd.value;saveS();render()}}});
   const sa=el("input",{type:"checkbox",checked:S.soundAll!==false,on:{change(){S.soundAll=sa.checked;saveS()}}});
   const rueck=el("input",{type:"checkbox",checked:S.rueckmeldung!==false,on:{change(){S.rueckmeldung=rueck.checked;saveS();render()}}});
   const so=el("input",{type:"checkbox",checked:S.sound,on:{change(){S.sound=so.checked;saveS()}}});
@@ -1403,7 +1405,7 @@ function rSet(){
   const logoBox=el("div",{className:"fld"},el("label",{className:"fl",text:"Logo für alle Seiten"}),...(S.logo?[el("img",{src:S.logo,alt:"Aktuelles Logo",style:"display:block;max-width:180px;max-height:100px;object-fit:contain;margin:8px 0 12px;background:#fff;padding:6px;border-radius:8px"})]:[]),el("div",{className:"row"},el("button",{className:"sec",text:S.logo?"Logo ändern":"Logo auswählen",on:{click(){logoFile.click()}}}),...(S.logo?[el("button",{className:"sec",text:"Logo entfernen",on:{click(){S.logo="";saveS().then(ok=>{if(ok)render()})}}})]:[]),logoFile),el("div",{className:"mu",text:"Das Logo wird nach dem Speichern auf allen Seiten oben angezeigt. Empfehlung: PNG mit transparentem Hintergrund."}));
   return el("div",{},
     sec("allg","Allgemein",true,
-      chk(rueck,"Freitext-Rückmeldungen aktivieren (Statusmeldungen bleiben immer aktiv)"),fld("Name der Wache / Titel des Einsatzbildschirms",ti),fld("Name der Leitstelle",li),fld("Farbschema",apple(th)),fld("Akzentfarbe",swatches(ak,AKZENT),"Färbt Knöpfe, aktive Seite und Markierungen. Standard ist Rot."),chk(dtog," Dienstbuch anzeigen (Dienste, Anwesenheit, Jahresübersicht)"),fld("Modus",apple(mo),"Im normalen Dienst werden Leitstelle, Atemschutz, Einsatzbildschirm, Nachschlagen und Statistik ausgeblendet. Die Daten bleiben erhalten.")),
+      chk(rueck,"Freitext-Rückmeldungen aktivieren (Statusmeldungen bleiben immer aktiv)"),fld("Name der Wache / Titel des Einsatzbildschirms",ti),fld("Name der Leitstelle",li),fld("Farbschema",apple(th)),fld("Akzentfarbe",swatches(ak,AKZENT),"Färbt Knöpfe, aktive Seite und Markierungen. Standard ist Rot."),chk(dtog," Dienstbuch anzeigen (Dienste, Anwesenheit, Jahresübersicht)"),fld("Modus",apple(mo),"Im normalen Dienst werden Leitstelle, Atemschutz, Einsatzbildschirm, Nachschlagen und Statistik ausgeblendet. Die Daten bleiben erhalten."),fld("Beginn des Berufsfeuerwehrtags",bfStart),fld("Ende des Berufsfeuerwehrtags",bfEnd),el("div",{className:"mu",text:"Der Zeitraum wird im Dienstplan angezeigt. Mit einem neuen Beginn-Datum startet die Einsatznummerierung wieder bei 001."})),
     sec("logo","Logo",false,logoBox),
     sec("ton","Einsatz-Ton",false,
       fld("Alarmton bei neuem Einsatz",gs),
