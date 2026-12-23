@@ -320,7 +320,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.35</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.36</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -1401,7 +1401,30 @@ function rUsers(){
     const card=el("div",{className:"card"}),status=el("p",{className:"mu",text:"Benutzerkonten werden geladen …"}),body=el("div",{},status);
     const refresh=el("button",{className:"sec",text:"Aktualisieren",on:{click:loadAccounts}});
     card.append(el("h2",{text:"Benutzerverwaltung"}),el("p",{className:"mu",text:"Konten kannst du direkt in der Status-Spalte aktivieren oder deaktivieren. Mit dem Stift änderst du Name, Rolle und Passwort."}),el("div",{className:"row"},refresh),body);
-    root.replaceChildren(card);
+    const createCard=el("div",{className:"card"});
+    const createName=el("input",{placeholder:"Vor- und Nachname",autocomplete:"name",style:"width:100%;margin:5px 0"});
+    const createEmail=el("input",{type:"email",placeholder:"E-Mail-Adresse für die Anmeldung",autocomplete:"email",style:"width:100%;margin:5px 0"});
+    const createPassword=el("input",{type:"password",placeholder:"Startpasswort (mindestens 8 Zeichen)",autocomplete:"new-password",style:"width:100%;margin:5px 0"});
+    const createRole=el("select",{style:"width:100%;margin:5px 0"},...["admin","betreuer","jugend","viewer"].map(v=>el("option",{value:v,text:roleNames[v]})));
+    const createMsg=el("p",{className:"mu",style:"margin:8px 0"});
+    const createBtn=el("button",{text:"Benutzerkonto anlegen"});
+    createBtn.onclick=async()=>{
+      createBtn.disabled=true;createMsg.textContent="Benutzerkonto wird in Supabase angelegt …";
+      try{
+        const name=createName.value.trim(),email=createEmail.value.trim().toLowerCase(),password=createPassword.value;
+        if(name.length<2)throw new Error("Bitte einen Namen mit mindestens 2 Zeichen eintragen.");
+        if(!email||!createEmail.checkValidity())throw new Error("Bitte eine gültige E-Mail-Adresse eintragen.");
+        if(password.length<8)throw new Error("Das Startpasswort muss mindestens 8 Zeichen haben.");
+        const result=await sb.functions.invoke("admin-users",{body:{action:"create",name,anmeldename:email,password,role:createRole.value}});
+        if(result.error||result.data?.error)throw new Error(result.data?.error||result.error?.message||"Benutzerkonto konnte nicht angelegt werden.");
+        createPassword.value="";
+        createMsg.textContent="Benutzerkonto wurde erstellt und in Supabase gespeichert. Die Person kann sich jetzt mit dieser E-Mail-Adresse und dem Startpasswort anmelden.";
+        await loadAccounts();
+      }catch(e){createMsg.textContent=e.message||"Benutzerkonto konnte nicht angelegt werden."}
+      finally{createBtn.disabled=false}
+    };
+    createCard.append(el("h2",{text:"Neuen Benutzer anlegen"}),el("p",{className:"mu",text:"Das Konto wird direkt in Supabase erstellt. Die E-Mail-Adresse dient als Anmeldename. Das Startpasswort muss mindestens 8 Zeichen haben."}),el("label",{className:"fl",text:"Name"}),createName,el("label",{className:"fl",text:"E-Mail-Adresse"}),createEmail,el("label",{className:"fl",text:"Startpasswort"}),createPassword,el("label",{className:"fl",text:"Rolle"}),createRole,createBtn,createMsg);
+    root.replaceChildren(createCard,card);
     async function loadAccounts(){
       refresh.disabled=true;status.textContent="Benutzerkonten werden geladen …";
       try{
