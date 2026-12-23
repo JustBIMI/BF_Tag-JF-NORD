@@ -320,7 +320,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.32</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.33</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -1384,7 +1384,9 @@ function rUsers(){
         const role=el("select",{style:"width:100%;margin:4px 0"},...["admin","betreuer","jugend","viewer"].map(v=>el("option",{value:v,text:({admin:"Administrator",betreuer:"Betreuer",jugend:"Jugend",viewer:"Nur ansehen"}[v]),selected:v===x.role})));
         const active=el("input",{type:"checkbox",checked:!!x.active});
         const password=el("input",{type:"password",placeholder:"Neues Passwort (mind. 8 Zeichen)",autocomplete:"new-password",style:"width:100%;margin:8px 0"});
+        const adminPassword=el("input",{type:"password",placeholder:"Dein Administrator-Passwort zur Bestätigung",autocomplete:"current-password",style:"width:100%;margin:8px 0"});
         const msg=el("p",{className:"mu",style:"margin:5px 0"});
+        const shown=el("div",{style:"display:none;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:8px"});
         const saveBtn=el("button",{text:"Speichern"});
         const cancel=el("button",{className:"sec",text:"Abbrechen",on:{click(){editor.style.display="none";edit.style.display=""}}});
         saveBtn.onclick=async()=>{
@@ -1393,18 +1395,27 @@ function rUsers(){
             const patch={action:"update",id:x.id,name:name.value.trim(),role:role.value,active:active.checked};
             if(patch.name.length<2)throw new Error("Bitte einen Namen mit mindestens 2 Zeichen eintragen.");
             if(x.id===bfUser.id&&(patch.active===false||patch.role!=="admin"))throw new Error("Das eigene Administratorkonto kann hier nicht gesperrt oder herabgestuft werden.");
+            if(password.value){
+              if(password.value.length<8)throw new Error("Das neue Passwort muss mindestens 8 Zeichen haben.");
+              if(!adminPassword.value)throw new Error("Bitte zur Bestätigung dein eigenes Administrator-Passwort eingeben.");
+              const reauth=await sb.auth.signInWithPassword({email:bfUser.email||x.email,password:adminPassword.value});
+              if(reauth.error)throw new Error("Dein Administrator-Passwort ist nicht korrekt. Es wurde nichts geändert.");
+            }
             const a=await sb.functions.invoke("admin-users",{body:patch});
             if(a.error||a.data?.error)throw new Error(a.data?.error||a.error?.message||"Profildaten konnten nicht gespeichert werden.");
             if(password.value){
-              if(password.value.length<8)throw new Error("Das Passwort muss mindestens 8 Zeichen haben.");
-              const b=await sb.functions.invoke("admin-users",{body:{action:"reset",id:x.id,password:password.value}});
+              const newPassword=password.value;
+              const b=await sb.functions.invoke("admin-users",{body:{action:"reset",id:x.id,password:newPassword}});
               if(b.error||b.data?.error)throw new Error(b.data?.error||b.error?.message||"Passwort konnte nicht geändert werden.");
+              password.value="";adminPassword.value="";
+              shown.replaceChildren(el("b",{text:"Neues Passwort (jetzt notieren):"}),el("p",{text:newPassword,style:"font-weight:700;word-break:break-all;margin:6px 0"}),el("p",{className:"mu",text:"Dieses Passwort wird nur jetzt angezeigt. Bei erneutem Laden ist es nicht mehr abrufbar."}));
+              shown.style.display="block";
             }
-            password.value="";msg.textContent="Änderungen gespeichert.";await loadAccounts();
+            msg.textContent="Änderungen gespeichert.";
           }catch(e){msg.textContent=e.message||"Speichern fehlgeschlagen."}
           finally{saveBtn.disabled=false}
         };
-        editor.append(el("label",{className:"fl",text:"Name"}),name,el("label",{className:"fl",text:"Rolle"}),role,el("label",{className:"tgl"},active,el("span",{className:"tgltx",text:"Konto aktiv"})),el("label",{className:"fl",text:"Passwort"}),password,el("div",{className:"row"},saveBtn,cancel),msg);
+        editor.append(el("label",{className:"fl",text:"Name"}),name,el("label",{className:"fl",text:"Rolle"}),role,el("label",{className:"tgl"},active,el("span",{className:"tgltx",text:"Konto aktiv"})),el("label",{className:"fl",text:"Neues Passwort"}),password,el("label",{className:"fl",text:"Eigenes Administrator-Passwort (Bestätigung)"}),adminPassword,el("div",{className:"row"},saveBtn,cancel),msg,shown);
         edit.onclick=()=>{editor.style.display="block";edit.style.display="none"};
         action.append(edit,editor);tr.append(action);rows.push(tr);
       }
