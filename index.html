@@ -1132,7 +1132,7 @@ function planCards(){
 function rPlan(){
   const sheet=el("div",{className:"sheet pp-"+ppMode+(printMode?" show":""),id:"sheet"});
   const opt=(v,l)=>el("label",{},el("input",{type:"radio",name:"pp",checked:ppMode===v,on:{change(){ppMode=v;sheet.className="sheet pp-"+v+(printMode?" show":"")}}})," "+l);
-  const bar=el("div",{className:"card noprint"},el("h2",{text:printMode?"Druckansicht (DIN A4)":"Dienstplan"}),
+  const bar=el("div",{className:"card noprint"},el("h2",{text:printMode?"Druckansicht (DIN A4)":"Dienstplan"}),el("div",{className:"mu",text:bfZeitraum(),style:"margin-bottom:10px"}),
     el("div",{className:"row"},opt("one","Eine Seite pro Fahrzeug"),opt("all","Alle Fahrzeuge zusammen")),
     el("div",{className:"row"},el("button",{text:"🖨️ Drucken",on:{click(){window.print()}}})),
     el("div",{className:"mu",text:"Mit „Drucken“ öffnet sich der Druckdialog. Dort kannst du einen Drucker auswählen oder den Dienstplan als PDF speichern."}));
