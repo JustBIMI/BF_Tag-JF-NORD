@@ -314,7 +314,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.22</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.23</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -1147,20 +1147,21 @@ function rPlan(){
     el("div",{className:"row"},el("button",{text:"🖨️ Drucken",on:{click(){window.print()}}})),
     el("div",{className:"mu",text:"Mit „Drucken“ öffnet sich der Druckdialog. Dort kannst du einen Drucker auswählen oder den Dienstplan als PDF speichern."}));
   sheet.append(el("div",{className:"sh"},...(S.logo?[el("img",{src:S.logo,alt:"Logo",style:"max-width:130px;max-height:55px;object-fit:contain;display:block;margin-bottom:8px"})]:[]),el("h1",{text:S.title+" – Dienstplan"}),el("div",{text:bfZeitraum()})));
+  const planAnwesenheit=r=>{const d=V.dienste.filter(x=>["da","nicht"].includes(dienstStatus(x,r.id))).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];return d?(dienstStatus(d,r.id)==="da"?"Da":"Nicht da"):"Nicht da"};
   const th=(...c)=>el("tr",{},...c.map(x=>el("th",{text:x})));
-  const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r),...(r.agt?[el("span",{className:"agt",text:"AGT"})]:[]))):["–"];
+  const nm=o=>o.length?o.map(r=>el("span",{className:"pn"},av(r,"26px"),fullName(r))):["–"];
   for(const v of V.vehicles){
     const rows=[],placed=new Set();
     for(const a of abt(v))for(const s of a.slots){
       const o=V.roster.filter(r=>r.vid===v.id&&slotOf(v,r)===s.id);o.forEach(r=>placed.add(r.id));
-      rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{},...nm(o)),el("td",{text:o.map(typL).filter(Boolean).join(", ")})));
+      rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{},...nm(o)),el("td",{text:o.map(planAnwesenheit).join(", ")})));
     }
-    V.roster.filter(r=>r.vid===v.id&&!placed.has(r.id)).forEach(r=>rows.push(el("tr",{},el("td",{text:"Ohne Platz"}),el("td",{text:r.role||""}),el("td",{},...nm([r])),el("td",{text:typL(r)}))));
-    sheet.append(el("section",{className:"pv"},el("h2",{text:v.call+(v.type?" ("+v.type+")":"")}),el("table",{},th("Abteil","Rolle","Name","Status"),...rows)));
+    V.roster.filter(r=>r.vid===v.id&&!placed.has(r.id)).forEach(r=>rows.push(el("tr",{},el("td",{text:"Ohne Platz"}),el("td",{text:r.role||""}),el("td",{},...nm([r])),el("td",{text:planAnwesenheit(r)}))));
+    sheet.append(el("section",{className:"pv"},el("h2",{text:v.call+(v.type?" ("+v.type+")":"")}),el("table",{},th("Abteil","Rolle","Name","Anwesenheit"),...rows)));
   }
   const pool=V.roster.filter(r=>!V.vehicles.some(v=>v.id===r.vid)).sort((a,b)=>(a.typ==="b"?0:1)-(b.typ==="b"?0:1));
   if(pool.length)sheet.append(el("section",{className:"pv"},el("h2",{text:"Mannschaftspool"}),
-    el("table",{},th("Name","Status"),...pool.map(r=>el("tr",{},el("td",{},...nm([r])),el("td",{text:typL(r)}))))));
+    el("table",{},th("Name","Anwesenheit"),...pool.map(r=>el("tr",{},el("td",{},...nm([r])),el("td",{text:typL(r)}))))));
   return el("div",{},bar,...(printMode?[]:[el("div",{className:"screenplan"},...planCards())]),sheet);
 }
 
