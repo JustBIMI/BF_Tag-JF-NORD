@@ -314,7 +314,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.26</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.27</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -1154,11 +1154,11 @@ function rPlan(){
     const rows=[],placed=new Set();
     for(const a of abt(v))for(const s of a.slots){
       const o=V.roster.filter(r=>r.vid===v.id&&slotOf(v,r)===s.id);o.forEach(r=>placed.add(r.id));
-      if(o.length)o.forEach(r=>rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{},...nm([r])),el("td",{text:planAnwesenheit(r)}))));
-      else rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{text:"–"}),el("td",{text:"Nicht da"})));
+      if(o.length)o.forEach(r=>rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{},...nm([r])),el("td",{text:r.agt?"Ja":"Nein"}))));
+      else rows.push(el("tr",{},el("td",{text:a.name}),el("td",{text:s.role}),el("td",{text:"–"}),el("td",{text:"–"})));
     }
-    V.roster.filter(r=>r.vid===v.id&&!placed.has(r.id)).forEach(r=>rows.push(el("tr",{},el("td",{text:"Ohne Platz"}),el("td",{text:r.role||""}),el("td",{},...nm([r])),el("td",{text:planAnwesenheit(r)}))));
-    sheet.append(el("section",{className:"pv"},el("h2",{text:v.call+(v.type?" ("+v.type+")":"")}),el("table",{},th("Abteil","Rolle","Name","Anwesenheit"),...rows)));
+    V.roster.filter(r=>r.vid===v.id&&!placed.has(r.id)).forEach(r=>rows.push(el("tr",{},el("td",{text:"Ohne Platz"}),el("td",{text:r.role||""}),el("td",{},...nm([r])),el("td",{text:r.agt?"Ja":"Nein"}))));
+    sheet.append(el("section",{className:"pv"},el("h2",{text:v.call+(v.type?" ("+v.type+")":"")}),el("table",{},th("Abteil","Rolle","Name","AGT"),...rows)));
   }
   const pool=V.roster.filter(r=>!V.vehicles.some(v=>v.id===r.vid)).sort((a,b)=>(a.typ==="b"?0:1)-(b.typ==="b"?0:1));
   if(pool.length)sheet.append(el("section",{className:"pv"},el("h2",{text:"Mannschaftspool"}),
