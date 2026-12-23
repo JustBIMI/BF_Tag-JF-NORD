@@ -111,11 +111,13 @@ button.sm{padding:4px 12px}
   .sheet{padding:0!important;display:block!important}.screenplan{display:none!important}
   .pp-one .pv{break-after:auto}
   .pp-all .pv{break-inside:avoid}
-  .sheet h1{font-size:17pt;margin-bottom:2mm}.sheet h2{font-size:11pt;margin:3mm 0 1mm}
-  .sheet td,.sheet th{font-size:8.5pt;padding:2px 4px;line-height:1.15}
+  .sheet h1{font-size:18pt;margin-bottom:2mm}.sheet h2{font-size:12.5pt;margin:3mm 0 1.5mm}
+  .sheet table{width:100%;border-collapse:collapse!important;border-spacing:0!important;page-break-inside:auto}
+  .sheet td,.sheet th{font-size:10pt!important;padding:3px 5px!important;line-height:1.2;border:1px solid #333!important; -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet th{background:#e8e8e8!important}
   .sheet .pn{gap:3px;margin-right:5px}.sheet .av{width:18px!important;height:18px!important;font-size:8px!important}
   .sheet section.pv{margin:0 0 3mm;break-inside:avoid}
-  .sheet table{page-break-inside:auto}.sheet tr{break-inside:avoid}
+  .sheet tr{break-inside:avoid}
 }
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 2px 14px}.ph h1{margin:0;font-size:24px;letter-spacing:-.01em}.phbrand{display:flex;align-items:center;gap:12px;min-width:0}.app-logo{width:auto;height:64px;max-width:180px;object-fit:contain;border-radius:6px}.hd .app-logo{height:min(8vw,90px);max-width:22vw}
 details.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.16)}
@@ -318,7 +320,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.28</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.3.29</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
