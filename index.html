@@ -313,6 +313,11 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 /* Nur die Seitenüberschriften vergrößern */
 .ph h1{font-size:34px}
 @media(max-width:600px){.ph h1{font-size:30px}}
+
+/* Alarm-Tablet: kompaktere Kopfzeile mit etwas Luft zum oberen Rand */
+.vehicle-mode .fz-topbar{height:44px;margin:8px 8px 0;border-radius:8px;font-size:14px;letter-spacing:.04em;padding:0 12px}
+.vehicle-mode .fz-topbar img{left:10px;max-width:68px;max-height:32px}
+.vehicle-mode .fz-topbar .tablet-fullscreen{font-size:11px;padding:5px 8px;border-radius:6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}#appVersion{position:fixed!important;left:max(12px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9999;color:rgba(255,255,255,.88);font:650 11px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:1;pointer-events:none;white-space:nowrap}@media(max-width:600px){#appVersion{left:max(9px,env(safe-area-inset-left,0px));bottom:max(9px,env(safe-area-inset-bottom,0px));font-size:11px}}@media print{#appVersion{display:none!important}}</style><style id="vehicle-tablet-layout">
 body.vehicle-mode{background:#e5e6e3!important}
@@ -446,7 +451,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.8</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.9</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
