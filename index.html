@@ -451,7 +451,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.6.4</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.6.5</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -514,7 +514,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0])),allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan"]);
  const compactVehicleNav=view==="fahrzeug"||(vehicleNavContext&&allowed.has(view));
  const navMission=active();
- const back=el("button",{className:"nav-back",text:"← Zurück",on:{click(){vehicleNavContext=true;location.hash="#fahrzeug"}}});
+ const back=el("button",{className:"nav-back",text:"← Zurück",on:{click(){vehicleNavContext=true;view="fahrzeug";if(location.hash!=="#fahrzeug")location.hash="#fahrzeug";else render()}}});
  const dispatch=el("button",{className:"nav-dispatch",disabled:!navMission,title:navMission?"Alarmdepesche öffnen und drucken":"Kein aktiver Einsatz",on:{click(){const m=active();if(m)printAlarmDepesche(m)}}},
   el("span",{className:"nav-dispatch-icon",text:"🔔"}),el("span",{className:"nav-dispatch-copy"},el("b",{text:"Alarmdepesche"}),el("small",{text:navMission?navMission.title+" · "+(navMission.address||"Einsatzort offen"):"Keine aktuelle Alarmdepesche"})));
  const missionInfo=el("div",{className:"navmission"},el("b",{text:"EINSATZ"}),el("small",{text:navMission?navMission.title+" · "+(navMission.address||"Kein Einsatzort hinterlegt"):"Kein laufender Einsatz"}));
