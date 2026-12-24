@@ -338,21 +338,21 @@ body.vehicle-mode .tablet-vehicle-image span{font-size:35px}
 body.vehicle-mode .tablet-panel{padding:0 12px 10px}
 body.vehicle-mode .tablet-map-area{height:calc(100vh - 190px);min-height:390px;position:relative;overflow:hidden;background:#dce7d1}
 body.vehicle-mode .tablet-map{display:block;width:100%;height:100%;border:0;border-radius:0;background:#dce7d1}
-body.vehicle-mode .tablet-status{position:absolute;z-index:2;left:0;top:16px;display:flex;height:64px;box-shadow:0 2px 7px #0003}
-body.vehicle-mode .tablet-status-main{background:#343a36;color:white;padding:7px 12px;min-width:145px;display:flex;flex-direction:column;justify-content:center}
+body.vehicle-mode .tablet-status{position:absolute;z-index:6;left:0;right:0;top:0;width:100%;box-sizing:border-box;display:flex;height:92px;box-shadow:0 2px 7px #0004}
+body.vehicle-mode .tablet-status-main{background:#343a36;color:white;padding:12px 18px;min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center}
 body.vehicle-mode .tablet-status-main small{font-size:11px;color:#d9ded8}
 body.vehicle-mode .tablet-status-main b{font-size:17px}
-body.vehicle-mode .tablet-status-number{background:#9acb26;color:white;min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.vehicle-mode .tablet-status-number{background:#9acb26;color:white;min-width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 body.vehicle-mode .tablet-status-number strong{font-size:32px;line-height:1}
 body.vehicle-mode .tablet-status-number small{font-size:10px;white-space:nowrap}
-body.vehicle-mode .tablet-picker{position:absolute;right:8px;top:0;z-index:3;width:min(280px,44%);background:#f8f8f5;box-shadow:0 2px 9px #0003}
+body.vehicle-mode .tablet-picker{position:absolute;right:8px;top:102px;z-index:5;width:min(280px,44%);background:#f8f8f5;box-shadow:0 2px 9px #0003}
 body.vehicle-mode .tablet-picker>b{display:block;text-align:center;background:#b32620;color:white;padding:10px;font-size:14px}
 body.vehicle-mode .tablet-picker button{display:flex;width:100%;height:38px;align-items:center;gap:8px;padding:3px 8px;background:transparent;color:#333;border:0;border-bottom:1px solid #ddd;border-radius:0;text-align:left}
 body.vehicle-mode .tablet-picker button img{width:42px;height:30px;object-fit:contain}
 body.vehicle-mode .tablet-picker button span{flex:1;font-size:12px}
 body.vehicle-mode .tablet-picker button.selected{background:#e9eee5}
 body.vehicle-mode .tablet-picker button strong{color:#2871b9}
-body.vehicle-mode .tablet-map-controls{display:flex;width:max-content;background:#f8f8f5;border:1px solid #ddd}
+body.vehicle-mode .tablet-map-controls{display:flex;width:max-content;background:#f8f8f5;border:1px solid #ddd;position:relative;z-index:7}
 body.vehicle-mode .tablet-map-controls button{border:0;border-right:1px solid #ddd;border-radius:0;background:transparent;color:#666;padding:9px 24px;font-size:12px}
 body.vehicle-mode .tablet-durations{display:flex;flex-wrap:wrap;gap:12px;padding:6px 3px;color:#555;font-size:11px}
 body.vehicle-mode .fz-duration-row{display:flex;gap:5px}
@@ -415,6 +415,9 @@ body.vehicle-mode .tablet-zoom-controls{position:absolute;left:10px;bottom:12px;
 body.vehicle-mode .tablet-zoom-controls button{width:36px;height:36px;border:1px solid #bbb;border-radius:4px;background:#fff;color:#333;font-size:22px;line-height:1;box-shadow:0 1px 4px #0003;cursor:pointer}
 body.vehicle-mode .tablet-map-controls{gap:0;flex-wrap:wrap}
 body.vehicle-mode .tablet-map-controls button:disabled{opacity:.4;cursor:not-allowed}
+body.vehicle-mode .tablet-station-badge{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:7px;max-width:min(420px,70%);padding:9px 13px;background:#fff;color:#303638;border:1px solid #c9cfca;border-radius:5px;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700}
+body.vehicle-mode .tablet-station-badge span:first-child{font-size:18px}
+@media(max-width:700px){body.vehicle-mode .tablet-status{height:82px}body.vehicle-mode .tablet-status-main b{font-size:14px}body.vehicle-mode .tablet-picker{top:90px}body.vehicle-mode .tablet-station-badge{max-width:78%;font-size:10px;padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -423,7 +426,7 @@ body.vehicle-mode .tablet-map-controls button:disabled{opacity:.4;cursor:not-all
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.48</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.49</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -482,7 +485,7 @@ let screenLoadTimer=null,screenLoadOverlay=null,screenLoadRun=0,screenLoadShown=
 function hideScreenLoader(){if(screenLoadTimer)clearTimeout(screenLoadTimer);screenLoadTimer=null;if(screenLoadOverlay){screenLoadOverlay.remove();screenLoadOverlay=null}}
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";const next=h||(fallbackView());const target=TABS.some(t=>t[0]===next)&&tabAllowed(next)?next:fallbackView();const enteringScreen=target==="anzeige"&&(view!=="anzeige"||!screenLoadShown);if(!enteringScreen){hideScreenLoader();view=target;render();return}screenLoadShown=true;view=target;const run=++screenLoadRun;hideScreenLoader();screenLoadOverlay=el("div",{className:"screen-loading","aria-live":"polite"},el("div",{className:"screen-load-card"},el("div",{className:"screen-load-spinner"}),el("div",{className:"screen-load-title",text:"Einsatzbildschirm wird geladen …"}),el("div",{className:"screen-load-sub",text:"Bitte einen Moment warten."})));document.body.append(screenLoadOverlay);screenLoadTimer=setTimeout(()=>{if(run!==screenLoadRun)return;hideScreenLoader();render()},1200)}
 function fallbackView(){if(bfProfile&&bfProfile.role==="jugend")return "fahrzeug";const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
-const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["users","einstellungen","account"]]];function nav(){
+const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["users","einstellungen","account"]]];function nav(){
  const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));
  if(view==="fahrzeug"){
   const allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan"]);
@@ -815,7 +818,8 @@ function rFz(){
  const zoomControls=el("div",{className:"tablet-zoom-controls"},
   el("button",{text:"+",title:"Karte vergrößern",on:{click(){zoom=Math.min(20,zoom+1);showMap()}}}),
   el("button",{text:"−",title:"Karte verkleinern",on:{click(){zoom=Math.max(3,zoom-1);showMap()}}}));
- const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker,zoomControls);
+ const stationBadge=el("div",{className:"tablet-station-badge"},el("span",{text:"🏠"}),el("span",{text:"Gerätehaus · "+(S.firehouseAddress||"Adresse in Einstellungen hinterlegen")}));
+  const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker,zoomControls,stationBadge);
  const controls=el("div",{className:"tablet-map-controls"});
  controls.append(el("button",{text:"Wache",on:{click(){showMap(S.firehouseAddress||"Feuerwehrwache");locationInfo.textContent="Kartenansicht Wache · "+(S.firehouseAddress||"Adresse nicht hinterlegt")}}}));
  controls.append(el("button",{text:"Einsatzort",disabled:!(m&&m.address),on:{click(){if(m&&m.address){showMap(m.address);locationInfo.textContent="Einsatzort: "+m.address}}}}));
@@ -825,8 +829,7 @@ function rFz(){
   if(fzGeoWatch!==null)navigator.geolocation.clearWatch(fzGeoWatch);
   fzGeoWatch=navigator.geolocation.watchPosition(pos=>{
    fzCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
-   if(m&&m.address)mapFrame.src="https://maps.google.com/maps?saddr="+encodeURIComponent(fzCoords.lat+","+fzCoords.lng)+"&daddr="+encodeURIComponent(m.address)+"&output=embed";
-   else showMap(fzCoords.lat+","+fzCoords.lng);
+   // Karte bei GPS-Updates nicht neu laden, damit sie ruhig und stabil bleibt.
    locationInfo.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m"+(m&&m.address?" · Einsatzort: "+m.address:"");
   },err=>{
    locationInfo.textContent=err.code===1?"Standortfreigabe abgelehnt – bitte in den Geräteeinstellungen erlauben.":err.code===3?"GPS-Zeitüberschreitung – bitte erneut versuchen.":"Standort nicht verfügbar.";
@@ -838,7 +841,7 @@ function rFz(){
   duration.append(el("div",{className:"fz-duration-row","data-since":f?f.ts:""},el("b",{text:"Status "+code}),el("span",{className:"fz-duration-time",text:f?fzElapsed(f.ts):"–"})));
  });
  const statusControls=el("div",{className:"tablet-status-controls"},...Object.entries(FMS).map(([k,[label,cl]])=>el("button",{className:"sb "+cl,text:k+" – "+label,on:{click(){send("Status "+k+" – "+label,+k)}}})));
- const bottom=el("div",{className:"tablet-bottom"},locationInfo,el("span",{text:new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}));
+ const bottom=el("div",{className:"tablet-bottom"},locationInfo,el("span",{text:"Laufzeit: "+(latest?fzElapsed(latest.ts):"noch keine Statusmeldung")}));
  const back=el("button",{className:"tablet-back-button",text:"← Zur normalen Übersicht",on:{click(){location.hash="#leitstelle"}}});
  const panel=el("div",{className:"tablet-panel"},mapArea,controls,back,duration,statusControls,bottom);
  const vehicleImage=v.image?el("img",{src:v.image,alt:v.call}):el("span",{text:"🚒"});
