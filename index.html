@@ -361,6 +361,16 @@ body.vehicle-mode .tablet-status-controls button{font-size:11px;padding:5px 8px}
 body.vehicle-mode .tablet-bottom{display:flex;justify-content:space-between;padding:5px 3px;color:#777;font-size:11px}
 @media(max-width:700px){body.vehicle-mode nav{width:155px;padding:8px 5px}body.vehicle-mode #app{margin-left:155px!important}body.vehicle-mode .tablet-map-area{height:calc(100vh - 185px);min-height:320px}body.vehicle-mode .tablet-picker{width:55%}body.vehicle-mode .tablet-picker button{height:32px}body.vehicle-mode .tablet-vehicle-image{width:90px}}
 </style>
+<style id="vehicle-tablet-adjustments">
+body.vehicle-mode nav{width:205px!important;padding:18px 12px!important;justify-content:flex-start}
+body.vehicle-mode nav>a{display:block;flex:none!important;text-align:left!important;padding:12px 13px!important;margin:3px 0!important;color:#eef0f2!important;border-radius:4px!important}
+body.vehicle-mode nav>a.on{background:#353b43!important}
+body.vehicle-mode .fz-topbar{font-size:18px;letter-spacing:0;font-weight:700}
+body.vehicle-mode .fz-topbar img{display:none!important}
+body.vehicle-mode .tablet-map{height:100%;width:100%;border:0}
+body.vehicle-mode .tablet-back-button{margin:5px 0;padding:9px 16px;background:#343a36;color:white;border:0;border-radius:3px;font-size:12px;cursor:pointer}
+@media(max-width:700px){body.vehicle-mode nav{width:155px!important}body.vehicle-mode #app{margin-left:155px!important}}
+</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -368,7 +378,7 @@ body.vehicle-mode .tablet-bottom{display:flex;justify-content:space-between;padd
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.45</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.46</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -427,7 +437,21 @@ let screenLoadTimer=null,screenLoadOverlay=null,screenLoadRun=0,screenLoadShown=
 function hideScreenLoader(){if(screenLoadTimer)clearTimeout(screenLoadTimer);screenLoadTimer=null;if(screenLoadOverlay){screenLoadOverlay.remove();screenLoadOverlay=null}}
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";const next=h||(fallbackView());const target=TABS.some(t=>t[0]===next)&&tabAllowed(next)?next:fallbackView();const enteringScreen=target==="anzeige"&&(view!=="anzeige"||!screenLoadShown);if(!enteringScreen){hideScreenLoader();view=target;render();return}screenLoadShown=true;view=target;const run=++screenLoadRun;hideScreenLoader();screenLoadOverlay=el("div",{className:"screen-loading","aria-live":"polite"},el("div",{className:"screen-load-card"},el("div",{className:"screen-load-spinner"}),el("div",{className:"screen-load-title",text:"Einsatzbildschirm wird geladen …"}),el("div",{className:"screen-load-sub",text:"Bitte einen Moment warten."})));document.body.append(screenLoadOverlay);screenLoadTimer=setTimeout(()=>{if(run!==screenLoadRun)return;hideScreenLoader();render()},1200)}
 function fallbackView(){if(bfProfile&&bfProfile.role==="jugend")return "fahrzeug";const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
-const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["users","einstellungen","account"]]];function nav(){const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);const kinder=[];const navMission=active();if(navMission)kinder.push(el("div",{className:"navmission",on:{click(){location.hash="#leitstelle"}}},"AKTIVER EINSATZ",el("small",{text:navMission.title+" · "+(navMission.address||"Einsatzort offen")})));abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";}
+const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","atemschutz","fahrzeug","anzeige","nachschlag"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["users","einstellungen","account"]]];function nav(){
+ const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));
+ if(view==="fahrzeug"){
+  const allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan"]);
+  const items=tabs.filter(([k])=>allowed.has(k));
+  n.replaceChildren(...items.map(([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""})));
+  n.style.display="flex";return;
+ }
+ const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});
+ const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
+ const kinder=[];const navMission=active();if(navMission)kinder.push(el("div",{className:"navmission",on:{click(){location.hash="#leitstelle"}}},"AKTIVER EINSATZ",el("small",{text:navMission.title+" · "+(navMission.address||"Einsatzort offen")})));
+ abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
+ if(bfProfile)kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));
+ n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
+}
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
 function renderMain(){
@@ -719,34 +743,38 @@ function rFz(){
  if(!v){myVeh="";box.append(fzVehiclePicker());return box}
  const [c,n,t]=vstat(v.id,m);
  const send=(text,st)=>save("feedback",uid(),{mid:m?m.id:"",vid:v.id,text,st:st||0,ts:Date.now()});
- const topbar=el("div",{className:"fz-topbar"},...(S.logo?[el("img",{src:S.logo,alt:"Logo"})]:[]),"♨ FIRE APP");
+ const topbar=el("div",{className:"fz-topbar"},el("span",{text:S.leitstelle||"Leitstelle"}));
  const headInfo=el("div",{className:"tablet-head-info"},el("small",{text:"Fahrzeug"}),el("b",{text:v.call}),el("div",{className:"tablet-ready"},el("i",{}),el("span",{text:"Tablet ist einsatzbereit"})));
  const mapFrame=el("iframe",{className:"fz-map tablet-map",title:"Einsatzkarte",loading:"lazy",allowFullscreen:true});
+ const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
+ const setMap=(lat,lon)=>{
+  const d=0.012,bbox=[lon-d,lat-d,lon+d,lat+d].join("%2C");
+  mapFrame.src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+lat+"%2C"+lon;
+ };
  const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehr");
- mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(address)+"&output=embed";
+ mapFrame.src="https://www.openstreetmap.org/export/embed.html?bbox=10.05%2C53.9%2C13.2%2C54.5&layer=mapnik";
  const latest=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===Number(n)&&Number(x.ts)>0).sort((a,b)=>b.ts-a.ts)[0];
  const status=el("div",{className:"tablet-status"},el("div",{className:"tablet-status-main"},el("small",{text:"Status"}),el("b",{text:t})),el("div",{className:"tablet-status-number"},el("strong",{text:n}),el("small",{text:latest?fzElapsed(latest.ts):"seit …"})));
  const picker=el("div",{className:"tablet-picker"},el("b",{text:"Fahrzeug auswählen"}));
  V.vehicles.forEach(x=>{
-  const parts=[];
-  if(x.image)parts.push(el("img",{src:x.image,alt:""}));else parts.push(el("span",{text:"🚒"}));
-  parts.push(el("span",{text:x.call}));
+  const parts=[x.image?el("img",{src:x.image,alt:""}):el("span",{text:"🚒"}),el("span",{text:x.call})];
   if(x.id===v.id)parts.push(el("strong",{text:"✓"}));
   picker.append(el("button",{className:x.id===v.id?"selected":"",on:{click(){setVeh(x.id);render()}}},...parts));
  });
  const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker);
- const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
  const controls=el("div",{className:"tablet-map-controls"});
- controls.append(el("button",{text:"Wache",on:{click(){mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(S.firehouseAddress||"Feuerwehrwache")+"&output=embed"}}}));
+ controls.append(el("button",{text:"Wache",on:{click(){mapFrame.src="https://www.openstreetmap.org/export/embed.html?bbox=10.05%2C53.9%2C13.2%2C54.5&layer=mapnik";locationInfo.textContent="Kartenansicht Wache"}}}));
  controls.append(el("button",{text:"Position anzeigen",on:{click(){
-  if(!navigator.geolocation){locationInfo.textContent="GPS wird nicht unterstützt.";return}
+  if(!navigator.geolocation){locationInfo.textContent="GPS wird von diesem Gerät nicht unterstützt.";return}
   locationInfo.textContent="Standortfreigabe wird angefragt …";
   if(fzGeoWatch!==null)navigator.geolocation.clearWatch(fzGeoWatch);
   fzGeoWatch=navigator.geolocation.watchPosition(pos=>{
    fzCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
-   locationInfo.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m";
-   mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(pos.coords.latitude+","+pos.coords.longitude)+"&output=embed";
-  },err=>{locationInfo.textContent=err.code===1?"Standortfreigabe nicht erlaubt.":"Standort nicht verfügbar."},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+   setMap(fzCoords.lat,fzCoords.lng);
+   locationInfo.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m"+(m&&m.address?" · Einsatzort: "+m.address:"");
+  },err=>{
+   locationInfo.textContent=err.code===1?"Standortfreigabe abgelehnt – bitte in den Geräteeinstellungen erlauben.":err.code===3?"GPS-Zeitüberschreitung – bitte erneut versuchen.":"Standort nicht verfügbar.";
+  },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
  }}}));
  const duration=el("div",{className:"tablet-durations"});
  [2,1,3,0].forEach(code=>{
@@ -755,7 +783,8 @@ function rFz(){
  });
  const statusControls=el("div",{className:"tablet-status-controls"},...Object.entries(FMS).map(([k,[label,cl]])=>el("button",{className:"sb "+cl,text:k+" – "+label,on:{click(){send("Status "+k+" – "+label,+k)}}})));
  const bottom=el("div",{className:"tablet-bottom"},locationInfo,el("span",{text:new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}));
- const panel=el("div",{className:"tablet-panel"},mapArea,controls,duration,statusControls,bottom);
+ const back=el("button",{className:"tablet-back-button",text:"← Zur normalen Übersicht",on:{click(){location.hash="#leitstelle"}}});
+ const panel=el("div",{className:"tablet-panel"},mapArea,controls,back,duration,statusControls,bottom);
  const vehicleImage=v.image?el("img",{src:v.image,alt:v.call}):el("span",{text:"🚒"});
  const imageButton=el("button",{className:"tablet-vehicle-image",on:{click(){picker.hidden=!picker.hidden}}},vehicleImage);
  box.append(topbar,el("div",{className:"tablet-head"},headInfo,imageButton),panel);
