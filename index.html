@@ -407,6 +407,15 @@ body.fire-design:not(.vehicle-mode) #app{overflow:visible}
  body.fire-design .ph h1{font-size:20px}
 }
 </style>
+<style id="vehicle-map-controls-v248">
+body.vehicle-mode .fz-topbar{position:relative}
+body.vehicle-mode .tablet-fullscreen{position:absolute;right:12px;top:7px;background:#fff;color:#9e211c;border:0;border-radius:4px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+body.vehicle-mode .tablet-map-area{position:relative}
+body.vehicle-mode .tablet-zoom-controls{position:absolute;left:10px;bottom:12px;z-index:5;display:flex;flex-direction:column;gap:3px}
+body.vehicle-mode .tablet-zoom-controls button{width:36px;height:36px;border:1px solid #bbb;border-radius:4px;background:#fff;color:#333;font-size:22px;line-height:1;box-shadow:0 1px 4px #0003;cursor:pointer}
+body.vehicle-mode .tablet-map-controls{gap:0;flex-wrap:wrap}
+body.vehicle-mode .tablet-map-controls button:disabled{opacity:.4;cursor:not-allowed}
+</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -414,7 +423,7 @@ body.fire-design:not(.vehicle-mode) #app{overflow:visible}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.47</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.48</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -780,21 +789,21 @@ function rFz(){
  if(!v){myVeh="";box.append(fzVehiclePicker());return box}
  const [c,n,t]=vstat(v.id,m);
  const send=(text,st)=>save("feedback",uid(),{mid:m?m.id:"",vid:v.id,text,st:st||0,ts:Date.now()});
- const topbar=el("div",{className:"fz-topbar"},el("span",{text:S.leitstelle||"Leitstelle"}));
+ let zoom=15;
+ const topbar=el("div",{className:"fz-topbar"},el("span",{text:S.leitstelle||"Leitstelle"}),el("button",{className:"tablet-fullscreen",text:"⛶ Vollbild",on:{click:()=>toggleFs()}}));
  const headInfo=el("div",{className:"tablet-head-info"},el("small",{text:"Fahrzeug"}),el("b",{text:v.call}),el("div",{className:"tablet-ready"},el("i",{}),el("span",{text:"Tablet ist einsatzbereit"})));
  const mapFrame=el("iframe",{className:"fz-map tablet-map",title:"Einsatzkarte",loading:"lazy",allowFullscreen:true});
  const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
  const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
- const showGoogleMap=()=>{
-  if(fzCoords){
-   const destination=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
-   mapFrame.src="https://maps.google.com/maps?saddr="+encodeURIComponent(fzCoords.lat+","+fzCoords.lng)+"&daddr="+encodeURIComponent(destination)+"&output=embed";
+ const showMap=(target)=>{
+  const destination=target||(m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache"));
+  if(fzCoords&&m&&m.address&&!target){
+   mapFrame.src="https://maps.google.com/maps?saddr="+encodeURIComponent(fzCoords.lat+","+fzCoords.lng)+"&daddr="+encodeURIComponent(m.address)+"&output=embed";
   }else{
-   const query=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
-   mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(query)+"&output=embed";
+   mapFrame.src="https://maps.google.com/maps?output=embed&q="+encodeURIComponent(destination)+"&z="+zoom;
   }
  };
- showGoogleMap();
+ showMap();
  const latest=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===Number(n)&&Number(x.ts)>0).sort((a,b)=>b.ts-a.ts)[0];
  const status=el("div",{className:"tablet-status"},el("div",{className:"tablet-status-main"},el("small",{text:"Status"}),el("b",{text:t})),el("div",{className:"tablet-status-number"},el("strong",{text:n}),el("small",{text:latest?fzElapsed(latest.ts):"seit …"})));
  const picker=el("div",{className:"tablet-picker"},el("b",{text:"Fahrzeug auswählen"}));
@@ -803,16 +812,21 @@ function rFz(){
   if(x.id===v.id)parts.push(el("strong",{text:"✓"}));
   picker.append(el("button",{className:x.id===v.id?"selected":"",on:{click(){setVeh(x.id);render()}}},...parts));
  });
- const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker);
+ const zoomControls=el("div",{className:"tablet-zoom-controls"},
+  el("button",{text:"+",title:"Karte vergrößern",on:{click(){zoom=Math.min(20,zoom+1);showMap()}}}),
+  el("button",{text:"−",title:"Karte verkleinern",on:{click(){zoom=Math.max(3,zoom-1);showMap()}}}));
+ const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker,zoomControls);
  const controls=el("div",{className:"tablet-map-controls"});
- controls.append(el("button",{text:"Wache",on:{click(){mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(S.firehouseAddress||"Feuerwehrwache")+"&output=embed";locationInfo.textContent="Kartenansicht Wache"}}}));
+ controls.append(el("button",{text:"Wache",on:{click(){showMap(S.firehouseAddress||"Feuerwehrwache");locationInfo.textContent="Kartenansicht Wache · "+(S.firehouseAddress||"Adresse nicht hinterlegt")}}}));
+ controls.append(el("button",{text:"Einsatzort",disabled:!(m&&m.address),on:{click(){if(m&&m.address){showMap(m.address);locationInfo.textContent="Einsatzort: "+m.address}}}}));
  controls.append(el("button",{text:"Position anzeigen",on:{click(){
   if(!navigator.geolocation){locationInfo.textContent="GPS wird von diesem Gerät nicht unterstützt.";return}
   locationInfo.textContent="Standortfreigabe wird angefragt …";
   if(fzGeoWatch!==null)navigator.geolocation.clearWatch(fzGeoWatch);
   fzGeoWatch=navigator.geolocation.watchPosition(pos=>{
    fzCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
-   showGoogleMap();
+   if(m&&m.address)mapFrame.src="https://maps.google.com/maps?saddr="+encodeURIComponent(fzCoords.lat+","+fzCoords.lng)+"&daddr="+encodeURIComponent(m.address)+"&output=embed";
+   else showMap(fzCoords.lat+","+fzCoords.lng);
    locationInfo.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m"+(m&&m.address?" · Einsatzort: "+m.address:"");
   },err=>{
    locationInfo.textContent=err.code===1?"Standortfreigabe abgelehnt – bitte in den Geräteeinstellungen erlauben.":err.code===3?"GPS-Zeitüberschreitung – bitte erneut versuchen.":"Standort nicht verfügbar.";
