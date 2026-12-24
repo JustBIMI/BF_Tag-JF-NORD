@@ -1427,7 +1427,7 @@ function sumRow(m){
 }
 function rAnz(){
   const m=active(),w=el("div",{className:"big"});
-  w.append(el("div",{className:"hd"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("div",{},el("div",{className:"wn",text:S.title}),el("div",{className:"lb",style:"margin:.2vw 0 0",text:S.leitstelle}))),el("div",{className:"hr"},el("div",{className:"clk",id:"clk"}),el("div",{className:"dt",text:new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})})));
+  w.append(el("div",{className:"hd"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("div",{},el("div",{className:"wn",text:S.title}),el("div",{className:"lb",style:"margin:.2vw 0 0",text:S.leitstelle}))),el("div",{className:"hr"},el("div",{className:"clk",id:"clk"}),el("div",{className:"dt",text:new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}))));
   if(!m){
     w.append(el("div",{className:"idlec"},el("div",{className:"bigclk",id:"clk2"}),el("div",{className:"idlet",text:"Kein Einsatz – Wache einsatzbereit"}),...(S.firehouseAddress?[el("div",{className:"station-address idle-station"},el("b",{text:"Gerätehaus"}),el("span",{text:S.firehouseAddress}))]:[])),
       el("div",{className:"main",style:"flex:none"},el("div",{className:"lb",text:"Fahrzeugstatus",style:"margin:0"}),
