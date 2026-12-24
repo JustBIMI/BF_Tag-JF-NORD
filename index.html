@@ -381,6 +381,15 @@ body.fire-design nav .abtt{display:block;padding:5px 9px;color:#8f9aa3;font-size
 body.fire-design nav .abtl{display:flex;flex-direction:column;align-items:stretch;gap:2px}
 body.fire-design nav a{display:block;flex:none;text-align:left;color:#e3e7e9;padding:10px 11px;margin:0;border:0;border-radius:4px;background:transparent;font-size:13px;font-weight:600;text-decoration:none}
 body.fire-design nav a.on,body.fire-design nav a:hover{background:#343d45;color:#fff;box-shadow:none}
+body.fire-design nav .nav-dispatch{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 8px;padding:8px 9px;text-align:left;background:#242a30;border:1px solid #414a52;border-radius:5px;color:#e8ecef;cursor:pointer}
+body.fire-design nav .nav-dispatch:disabled{opacity:.55;cursor:default}
+body.fire-design nav .nav-dispatch-icon{width:26px;height:26px;display:grid;place-items:center;flex:none;border-radius:50%;background:#343d45;color:#f2c65d;font-size:17px}
+body.fire-design nav .nav-dispatch-copy{display:flex;min-width:0;flex-direction:column;gap:2px}
+body.fire-design nav .nav-dispatch-copy b{font-size:11px;font-weight:800}
+body.fire-design nav .nav-dispatch-copy small{font-size:10px;line-height:1.3;color:#b8c0c6;overflow-wrap:anywhere}
+body.fire-design nav .navmission{order:0;display:block;margin:0 0 12px;padding:8px 9px;border:1px solid #414a52;border-radius:5px;background:transparent;color:#e3e7e9;font-size:10px}
+body.fire-design nav .navmission b{display:block;color:#9da3ad;font-size:9px;letter-spacing:.08em}
+body.fire-design nav .navmission small{display:block;margin-top:3px;color:#e1e5e8;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 body.fire-design nav .navmission{order:-1;display:block;margin:0 0 12px;padding:12px 10px;border:1px dashed #737b83;border-radius:5px;background:transparent;color:#e3e7e9;font-size:11px}
 body.fire-design nav .navmission small{display:block;margin-top:5px;color:#b8c0c6}
 body.fire-design #accountBar{margin: auto 0 0;padding:14px 5px 0;border-top:1px solid #444c52;display:flex;flex-direction:column;align-items:stretch;gap:8px;color:#aab1b8;white-space:normal}
@@ -434,7 +443,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.5</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.6</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -471,7 +480,7 @@ const DIENST_NUR=["leitstelle","nachschlag","atemschutz","fahrzeug","anzeige","s
 const JUGEND_GESPERRT=["leitstelle","dienste","dienstplan","plan","statistik","anzeige"];const tabAllowed=k=>!(bfProfile&&bfProfile.role==="jugend"&&JUGEND_GESPERRT.includes(k))&&!(["einstellungen","users"].includes(k)&&(!bfProfile||bfProfile.role!=="admin"))&&!(k==="dienste"&&S.dienstbuch===false)&&((bfProfile&&bfProfile.role==="jugend")||S.modus!=="dienst"||!DIENST_NUR.includes(k));
 const TABS=[["leitstelle","Leitstelle"],["nachschlag","Nachschlagen"],["atemschutz","Atemschutz"],["fahrzeug","Fahrzeug"],["anzeige","Einsatzbildschirm"],["dienste","Dienste"],["dienstplan","Einteilung"],["plan","Dienstplan"],["statistik","Statistik"],["einstellungen","Einstellungen"],["users","Benutzerverwaltung"],["account","Mein Account"]];
 const FMS={1:["Einsatzbereit über Funk","s1"],2:["Einsatzbereit auf Wache","s2"],3:["Auf Anfahrt zum Einsatzort","s3"],4:["An der Einsatzstelle","s4"],5:["Sprechwunsch","s5"],6:["Nicht einsatzbereit","s6"]};
-let db=null,view="leitstelle",myVeh=(()=>{try{return localStorage.getItem("bfVeh")||""}catch(e){return""}})(),lastMid,ctx=null,act=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
+let db=null,view="leitstelle",vehicleNavContext=false,myVeh=(()=>{try{return localStorage.getItem("bfVeh")||""}catch(e){return""}})(),lastMid,ctx=null,act=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==="on")for(const[n,f]of Object.entries(v))e.addEventListener(n,f);else if(a==="text")e.textContent=v;else e[a]=v}k.flat().forEach(c=>e.append(c));return e};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const active=()=>V.missions.filter(m=>m.status==="active").sort((a,b)=>b.ts-a.ts)[0];
@@ -494,17 +503,22 @@ function hideScreenLoader(){if(screenLoadTimer)clearTimeout(screenLoadTimer);scr
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";const next=h||(fallbackView());const target=TABS.some(t=>t[0]===next)&&tabAllowed(next)?next:fallbackView();const enteringScreen=target==="anzeige"&&(view!=="anzeige"||!screenLoadShown);if(!enteringScreen){hideScreenLoader();view=target;render();return}screenLoadShown=true;view=target;const run=++screenLoadRun;hideScreenLoader();screenLoadOverlay=el("div",{className:"screen-loading","aria-live":"polite"},el("div",{className:"screen-load-card"},el("div",{className:"screen-load-spinner"}),el("div",{className:"screen-load-title",text:"Einsatzbildschirm wird geladen …"}),el("div",{className:"screen-load-sub",text:"Bitte einen Moment warten."})));document.body.append(screenLoadOverlay);screenLoadTimer=setTimeout(()=>{if(run!==screenLoadRun)return;hideScreenLoader();render()},1200)}
 function fallbackView(){if(bfProfile&&bfProfile.role==="jugend")return "fahrzeug";const f=S.modus==="dienst"?"dienste":"leitstelle";if(f==="dienste"&&S.dienstbuch===false)return "einstellungen";return f}
 const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["users","einstellungen","account"]]];function nav(){
- const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0]));
- if(view==="fahrzeug"){
-  const allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan"]);
+ const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0])),allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan"]);
+ const compactVehicleNav=view==="fahrzeug"||(vehicleNavContext&&allowed.has(view));
+ const navMission=active();
+ const back=el("button",{className:"nav-back",text:"← Zurück",on:{click(){vehicleNavContext=true;location.hash="#fahrzeug"}}});
+ const dispatch=el("button",{className:"nav-dispatch",disabled:!navMission,title:navMission?"Alarmdepesche öffnen und drucken":"Kein aktiver Einsatz",on:{click(){const m=active();if(m)printAlarmDepesche(m)}}},
+  el("span",{className:"nav-dispatch-icon",text:"♧"}),el("span",{className:"nav-dispatch-copy"},el("b",{text:"Alarmdepesche"}),el("small",{text:navMission?navMission.title+" · "+(navMission.address||"Einsatzort offen"):"Keine aktuelle Alarmdepesche"})));
+ const missionInfo=el("div",{className:"navmission"},el("b",{text:"EINSATZ"}),el("small",{text:navMission?navMission.title+" · "+(navMission.address||"Kein Einsatzort hinterlegt"):"Kein laufender Einsatz"}));
+ if(compactVehicleNav){
   const items=tabs.filter(([k])=>allowed.has(k));
-  const back=el("button",{className:"nav-back",text:"← Zurück",on:{click(){if(history.length>1)history.back();else location.hash="#leitstelle"}}});
-  n.replaceChildren(back,...items.map(([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""})));
+  const links=items.map(([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":"",on:{click(){vehicleNavContext=true}}}));
+  n.replaceChildren(back,dispatch,missionInfo,...links);
   n.style.display="flex";return;
  }
- const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":""});
+ const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":"",on:{click(){vehicleNavContext=false}}});
  const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
- const kinder=[el("button",{className:"nav-back",text:"← Zurück",on:{click(){if(history.length>1)history.back();else location.hash="#leitstelle"}}})];const navMission=active();if(navMission)kinder.push(el("div",{className:"navmission",on:{click(){location.hash="#leitstelle"}}},"AKTIVER EINSATZ",el("small",{text:navMission.title+" · "+(navMission.address||"Einsatzort offen")})));
+ const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
  if(bfProfile)kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
@@ -512,7 +526,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
 function renderMain(){
-  document.body.classList.toggle("vehicle-mode",view==="fahrzeug");
+  document.body.classList.toggle("vehicle-mode",view==="fahrzeug"||(vehicleNavContext&&["nachschlag","atemschutz","plan"].includes(view)));
   document.body.classList.add("fire-design");
   nav();const app=document.getElementById("app");
   app.style.padding=view==="anzeige"?"0":"12px";app.style.maxWidth=(view==="anzeige"||view==="fahrzeug")?"none":"900px";
