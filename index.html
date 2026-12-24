@@ -321,7 +321,7 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.43</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.44</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -683,7 +683,15 @@ function rFz(){
   st.append(el("h3",{text:"Status melden"}),el("div",{className:"sgrid"},...Object.entries(FMS).map(([k,[l,cl]])=>el("button",{className:"sb "+cl,text:k+" – "+l,on:{click(){send("Status "+k+" – "+l,+k)}}}))));
   if(m&&m.vehicles.includes(v.id)&&S.rueckmeldung!==false){const tx=el("textarea",{placeholder:"Freitext an die Leitstelle",style:"margin-top:12px"});st.append(tx,el("button",{text:"Senden",on:{click(){if(tx.value.trim()){send(tx.value.trim(),0);tx.value=""}}}}))}
   content.append(st);
-  const mapCard=el("div",{className:"fz-card"},el("h2",{text:"Live-Karte"}),el("div",{className:"mu",text:"Standortfreigabe ist erforderlich."}));
+  const durationCard=el("div",{className:"fz-duration-card"},el("h3",{text:"Bisherige Zeit je Status"}));
+  [2,1,3,0].forEach(code=>{
+    const latest=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===code&&Number(x.ts)>0).sort((a,b)=>b.ts-a.ts)[0];
+    const row=el("div",{className:"fz-duration-row","data-since":latest?latest.ts:"", "data-status":code},
+      el("strong",{text:"Status "+code}),
+      el("span",{className:"fz-duration-time",text:latest?fzElapsed(latest.ts):"Noch keine Meldung"}));
+    durationCard.append(row);
+  });
+  const mapCard=el("div",{className:"fz-card"},el("h2",{text:"Live-Karte"}),durationCard,el("div",{className:"mu",text:"Standortfreigabe ist erforderlich."}));
   const mapStatus=el("div",{className:"mu",text:"Standort noch nicht freigegeben."});
   const mapFrame=el("iframe",{className:"fz-map",title:"Live-Standort und Einsatzort",loading:"lazy",allowFullscreen:true});
   mapCard.append(el("button",{text:"Standort freigeben und Live-Standort anzeigen",on:{click(){
@@ -1180,6 +1188,13 @@ function rPlan(){
 const crew=id=>V.roster.filter(r=>r.vid===id).sort((a,b)=>ri(a.role)-ri(b.role));
 const crewTxt=id=>crew(id).map(r=>r.name+(r.agt?" (AGT)":"")).join(" · ");
 const hhmm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+function fzElapsed(ts){
+  const mins=Math.max(0,Math.floor((Date.now()-Number(ts))/60000));
+  const days=Math.floor(mins/1440),hours=Math.floor((mins%1440)/60),minutes=mins%60;
+  if(days)return days+" Tag"+(days===1?"":"e")+" "+hours+" Std.";
+  if(hours)return hours+" Std. "+minutes+" Min.";
+  return minutes+" Min.";
+}
 function vstat(vid,m){
   const f=V.feedback.filter(x=>x.vid===vid&&x.st&&FMS[x.st]).sort((a,b)=>b.ts-a.ts)[0];
   if(m&&m.vehicles.includes(vid)&&(!f||f.ts<m.ts))return ["s0","!","Alarmiert"];
@@ -1242,6 +1257,10 @@ function rAnz(){
   return w;
 }
 function tick(){
+  document.querySelectorAll(".fz-duration-row[data-since]").forEach(row=>{
+    const out=row.querySelector(".fz-duration-time");
+    if(out&&row.dataset.since)out.textContent=fzElapsed(row.dataset.since);
+  });
   const c=document.getElementById("clk");if(c)c.textContent=new Date().toLocaleTimeString("de-DE");
   const c2=document.getElementById("clk2");if(c2)c2.textContent=new Date().toLocaleTimeString("de-DE");
   const d=document.getElementById("dur"),m=active();
