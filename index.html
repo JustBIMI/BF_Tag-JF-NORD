@@ -385,13 +385,13 @@ const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
 function renderMain(){
   nav();const app=document.getElementById("app");
-  app.style.padding=view==="anzeige"?"0":"12px";app.style.maxWidth=view==="anzeige"?"none":"900px";
+  app.style.padding=view==="anzeige"?"0":"12px";app.style.maxWidth=(view==="anzeige"||view==="fahrzeug")?"none":"900px";
   if(!db){app.replaceChildren(el("div",{className:"card",text:"Datenbank nicht verfügbar. Bitte die Seite in claude.ai geöffnet und angemeldet nutzen."}));app.dataset.v="";return}
   if(app.dataset.v===view&&KEEP[view]){KEEP[view]();return}
   if((view==="fahrzeug"||view==="atemschutz"||view==="dienste")&&app.dataset.v===view){const ae=document.activeElement;if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")&&app.contains(ae))return}
   app.dataset.v=view;
   const content={leitstelle:rLeit,nachschlag:rNach,dienstplan:rDienst,plan:rPlan,statistik:rStat,dienste:rDienste,atemschutz:rPa,anzeige:rAnz,fahrzeug:rFz,einstellungen:rSet,users:rUsers,account:rAccount}[view]();
-  app.replaceChildren(...(view==="anzeige"||view==="users"?[content]:[el("div",{className:"ph"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("h1",{text:(TABS.find(t=>t[0]===view)||["",""])[1]})),el("span",{className:"mu",text:S.title+" · "+S.leitstelle})),content]));
+  app.replaceChildren(...(view==="anzeige"||view==="users"||view==="fahrzeug"?[content]:[el("div",{className:"ph"},el("div",{className:"phbrand"},...(S.logo?[el("img",{className:"app-logo",src:S.logo,alt:"Logo"})]:[]),el("h1",{text:(TABS.find(t=>t[0]===view)||["",""])[1]})),el("span",{className:"mu",text:S.title+" · "+S.leitstelle})),content]));
 
   if(KEEP[view])KEEP[view]();
 }
