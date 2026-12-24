@@ -451,7 +451,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.6.8</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.6.9</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -616,7 +616,7 @@ let selArt="";
 const localDateKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const bfTagKey=()=>S.bfStart||localDateKey();
 const nextEinsatznummer=()=>{const a=V.missions.filter(m=>m.bfTagKey===bfTagKey()).map(m=>+m.bfNo||0);return Math.max(0,...a)+1};
-const bfZeitraum=()=>S.bfStart&&S.bfEnd?new Date(S.bfStart+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+" bis "+new Date(S.bfEnd+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):"Berufsfeuerwehrtag – Zeitraum noch nicht festgelegt";
+const bfZeitraum=()=>S.bfStart&&S.bfEnd?new Date(S.bfStart+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+" bis "+new Date(S.bfEnd+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):(S.title||"Feuerwehr Leitstelle")+" – Zeitraum noch nicht festgelegt";
 const escHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function printAlarmDepesche(m,preopened){
  const w=preopened||window.open("","_blank");if(!w){toast("Bitte Pop-ups für diese Seite erlauben.");return}
