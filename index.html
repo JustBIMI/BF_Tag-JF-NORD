@@ -446,7 +446,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.7</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.8</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -819,8 +819,8 @@ function rFz(){
  const [c,n,t]=vstat(v.id,m);
  const send=(text,st)=>save("feedback",uid(),{mid:m?m.id:"",vid:v.id,text,st:st||0,ts:Date.now()});
  let zoom=15;
- const topbar=el("div",{className:"fz-topbar"},el("span",{text:S.leitstelle||"Leitstelle"}),el("button",{className:"tablet-fullscreen",text:"⛶ Vollbild",on:{click:()=>toggleFs()}}));
- const headInfo=el("div",{className:"tablet-head-info"},el("small",{text:"Fahrzeug"}),el("b",{text:v.call}),el("div",{className:"tablet-ready"},el("i",{}),el("span",{text:"Tablet ist einsatzbereit"})));
+ const topbar=el("div",{className:"fz-topbar"},el("span",{text:S.title||"Berufsfeuerwehrtag"}),el("button",{className:"tablet-fullscreen",text:"⛶ Vollbild",on:{click:()=>toggleFs()}}));
+ const headInfo=el("div",{className:"tablet-head-info"},el("small",{text:"Alarm-Tablet"}),el("b",{text:v.call}),el("div",{className:"tablet-ready"},el("i",{}),el("span",{text:"Tablet ist einsatzbereit"})));
  const mapFrame=el("div",{className:"fz-map tablet-map",title:"Einsatzkarte","aria-label":"Karte mit Gerätehaus, Einsatzort und Live-Standort"});
  const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
  const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
@@ -1440,7 +1440,7 @@ function rAnz(){
       sumRow(m),
       el("div",{className:"incident-overview"},
         el("div",{className:"incident-location"},
-          ...(m.address?[el("iframe",{className:"incident-map",src:"https://maps.google.com/maps?q="+encodeURIComponent(m.address)+"&output=embed",title:"Einsatzort auf Google Maps",loading:"lazy",allowFullscreen:true})]:[el("div",{className:"incident-map-empty",text:"Keine Karte verfügbar"})]),
+          ...[el("div",{className:"incident-map",title:"Einsatzkarte", "aria-label":"Karte mit Gerätehaus und Einsatzort"})],
           el("div",{className:"incident-address"},el("div",{className:"lb",text:"Einsatzort",style:"margin:0 0 3px"}),el("div",{className:"incident-address-text",text:m.address||"Keine Einsatzadresse eingetragen."})),
           ...(S.firehouseAddress?[el("div",{className:"station-address"},el("b",{text:"Gerätehaus"}),el("span",{text:S.firehouseAddress}))]:[])),
         el("div",{className:"incident-vehicles"},
@@ -1459,6 +1459,23 @@ function rAnz(){
         el("div",{className:"ovk",text:"ALARM"}),el("div",{className:"ovt",text:m.title}),el("div",{className:"ovd",text:m.desc||""}),
         el("div",{className:"ovv"},...m.vehicles.map(id=>el("span",{text:vname(id)})))));
   }
+  const screenMap=w.querySelector(".incident-map");
+  if(screenMap)setTimeout(async()=>{
+    if(!screenMap.isConnected||!window.L)return;
+    const map=L.map(screenMap,{zoomControl:false,scrollWheelZoom:false}).setView([51.2,10.4],6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+    const house=L.divIcon({className:"",html:'<div class="fz-house-marker" title="Gerätehaus">🚒</div>',iconSize:[32,32],iconAnchor:[16,28]});
+    const points=[];
+    const geocode=async(address)=>{if(!address)return null;try{const response=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(address),{headers:{Accept:"application/json"}});if(!response.ok)return null;const rows=await response.json();return rows&&rows[0]?[Number(rows[0].lat),Number(rows[0].lon)]:null}catch(e){return null}};
+    const station=S.firehouseAddress?await geocode(S.firehouseAddress):null;
+    const incident=m&&m.address?await geocode(m.address):null;
+    if(station){L.marker(station,{icon:house}).addTo(map).bindPopup("Gerätehaus<br>"+escHtml(S.firehouseAddress));points.push(station)}
+    if(incident){L.marker(incident).addTo(map).bindPopup("Einsatzort<br>"+escHtml(m.address));points.push(incident)}
+    if(points.length>1)map.fitBounds(points,{padding:[24,24],maxZoom:15});
+    else if(points.length)map.setView(points[0],15);
+    else screenMap.textContent="Karte konnte nicht geladen werden – Adresse prüfen.";
+    setTimeout(()=>map.invalidateSize(),100);
+  },120);
   if(!m){const pb=paBoxEl();if(pb.length)w.append(el("div",{className:"main",style:"flex:none"},...pb))}
   w.append(el("div",{className:"ctl"},...(m?[el("button",{className:"fsb",text:"Alarmdepesche drucken",on:{click:()=>printAlarmDepesche(m)}})]:[]),el("button",{className:"fsb",text:"Vollbild",on:{click:toggleFs}}),el("a",{className:"back",href:"#leitstelle",text:"Ansicht beenden"})),
     ...(act?[]:[el("div",{className:"unl",text:"Hier tippen, um den Alarmton zu aktivieren"})]));
