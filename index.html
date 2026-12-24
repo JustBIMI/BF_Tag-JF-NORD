@@ -345,7 +345,7 @@ body.vehicle-mode .tablet-status-main b{font-size:17px}
 body.vehicle-mode .tablet-status-number{background:#9acb26;color:white;min-width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 body.vehicle-mode .tablet-status-number strong{font-size:32px;line-height:1}
 body.vehicle-mode .tablet-status-number small{font-size:10px;white-space:nowrap}
-body.vehicle-mode .tablet-picker{position:absolute;right:8px;top:102px;z-index:5;width:min(280px,44%);background:#f8f8f5;box-shadow:0 2px 9px #0003}
+body.vehicle-mode .tablet-picker{position:absolute;right:12px;top:12px;z-index:9;width:min(280px,44%);background:#f8f8f5;box-shadow:0 2px 9px #0003}
 body.vehicle-mode .tablet-picker>b{display:block;text-align:center;background:#b32620;color:white;padding:10px;font-size:14px}
 body.vehicle-mode .tablet-picker button{display:flex;width:100%;height:38px;align-items:center;gap:8px;padding:3px 8px;background:transparent;color:#333;border:0;border-bottom:1px solid #ddd;border-radius:0;text-align:left}
 body.vehicle-mode .tablet-picker button img{width:42px;height:30px;object-fit:contain}
@@ -417,7 +417,7 @@ body.vehicle-mode .tablet-map-controls{gap:0;flex-wrap:wrap}
 body.vehicle-mode .tablet-map-controls button:disabled{opacity:.4;cursor:not-allowed}
 body.vehicle-mode .tablet-station-badge{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:7px;max-width:min(420px,70%);padding:9px 13px;background:#fff;color:#303638;border:1px solid #c9cfca;border-radius:5px;box-shadow:0 2px 8px #0003;font-size:12px;font-weight:700}
 body.vehicle-mode .tablet-station-badge span:first-child{font-size:18px}
-@media(max-width:700px){body.vehicle-mode .tablet-status{height:82px}body.vehicle-mode .tablet-status-main b{font-size:14px}body.vehicle-mode .tablet-picker{top:90px}body.vehicle-mode .tablet-station-badge{max-width:78%;font-size:10px;padding:7px 9px}}
+@media(max-width:700px){body.vehicle-mode .tablet-status{height:82px}body.vehicle-mode .tablet-status-main b{font-size:14px}body.vehicle-mode .tablet-picker{top:12px}body.vehicle-mode .tablet-station-badge{max-width:78%;font-size:10px;padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -426,7 +426,7 @@ body.vehicle-mode .tablet-station-badge span:first-child{font-size:18px}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.1</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.2</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
