@@ -314,14 +314,61 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-c
 .ph h1{font-size:34px}
 @media(max-width:600px){.ph h1{font-size:30px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}#appVersion{position:fixed!important;left:max(12px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9999;color:rgba(255,255,255,.88);font:650 11px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:1;pointer-events:none;white-space:nowrap}@media(max-width:600px){#appVersion{left:max(9px,env(safe-area-inset-left,0px));bottom:max(9px,env(safe-area-inset-bottom,0px));font-size:11px}}@media print{#appVersion{display:none!important}}</style></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><style>#authGate{max-width:480px;margin:7vh auto;padding:18px}#authGate .card{padding:22px}#authGate input{width:100%;margin:5px 0 12px}#authGate label{display:block;color:var(--mu);font-size:13px}#authGate button{width:100%;margin:5px 0}#accountBar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 8px;color:var(--mu);font-size:12px;white-space:nowrap}#accountBar button{padding:5px 9px;font-size:12px}#appVersion{position:fixed!important;left:max(12px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9999;color:rgba(255,255,255,.88);font:650 11px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:1;pointer-events:none;white-space:nowrap}@media(max-width:600px){#appVersion{left:max(9px,env(safe-area-inset-left,0px));bottom:max(9px,env(safe-area-inset-bottom,0px));font-size:11px}}@media print{#appVersion{display:none!important}}</style><style id="vehicle-tablet-layout">
+body.vehicle-mode{background:#e5e6e3!important}
+body.vehicle-mode nav{position:fixed!important;left:0;top:0;bottom:0;width:220px;max-width:none;margin:0;padding:16px 10px 24px;display:flex!important;flex-direction:column;align-items:stretch;overflow:auto;border:0;border-radius:0;background:#171b20;color:#fff;z-index:60}
+body.vehicle-mode nav .abt{display:block;background:none;border:0;box-shadow:none;padding:5px 3px;margin:0 0 12px}
+body.vehicle-mode nav .abtt{display:block;color:#aab1b8;font-size:10px;padding:5px 8px}
+body.vehicle-mode nav .abtl{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+body.vehicle-mode nav a{display:block;flex:none;color:#edf0f1;text-align:left;border-radius:3px;padding:8px;font-size:12px}
+body.vehicle-mode nav a.on{background:#343b42;color:#fff}
+body.vehicle-mode nav .navmission{margin:8px 2px 15px;border-radius:3px}
+body.vehicle-mode #app{margin:0 0 0 220px!important;padding:0!important;max-width:none!important;min-height:100vh;background:#f4f4f1}
+body.vehicle-mode .fz-shell{display:block;min-height:100vh;gap:0;background:#f4f4f1}
+body.vehicle-mode .fz-topbar{height:48px;background:#b32620;color:white;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;letter-spacing:.04em}
+body.vehicle-mode .fz-topbar img{position:absolute;left:230px;max-width:60px;max-height:36px;object-fit:contain}
+body.vehicle-mode .tablet-head{height:82px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;background:#f8f8f5;border-bottom:1px solid #d5d6d1}
+body.vehicle-mode .tablet-head-info small{display:block;color:#888;font-size:11px}
+body.vehicle-mode .tablet-head-info b{display:block;font-size:22px;font-weight:500;color:#303638}
+body.vehicle-mode .tablet-ready{display:flex;align-items:center;gap:6px;color:#4d5650;font-size:12px;margin-top:4px}
+body.vehicle-mode .tablet-ready i{width:11px;height:11px;border-radius:50%;background:#60b64c}
+body.vehicle-mode .tablet-vehicle-image{width:145px;height:62px;background:white;border:1px solid #ddd;padding:3px;cursor:pointer}
+body.vehicle-mode .tablet-vehicle-image img{width:100%;height:100%;object-fit:contain}
+body.vehicle-mode .tablet-vehicle-image span{font-size:35px}
+body.vehicle-mode .tablet-panel{padding:0 12px 10px}
+body.vehicle-mode .tablet-map-area{height:calc(100vh - 190px);min-height:390px;position:relative;overflow:hidden;background:#dce7d1}
+body.vehicle-mode .tablet-map{display:block;width:100%;height:100%;border:0;border-radius:0;background:#dce7d1}
+body.vehicle-mode .tablet-status{position:absolute;z-index:2;left:0;top:16px;display:flex;height:64px;box-shadow:0 2px 7px #0003}
+body.vehicle-mode .tablet-status-main{background:#343a36;color:white;padding:7px 12px;min-width:145px;display:flex;flex-direction:column;justify-content:center}
+body.vehicle-mode .tablet-status-main small{font-size:11px;color:#d9ded8}
+body.vehicle-mode .tablet-status-main b{font-size:17px}
+body.vehicle-mode .tablet-status-number{background:#9acb26;color:white;min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.vehicle-mode .tablet-status-number strong{font-size:32px;line-height:1}
+body.vehicle-mode .tablet-status-number small{font-size:10px;white-space:nowrap}
+body.vehicle-mode .tablet-picker{position:absolute;right:8px;top:0;z-index:3;width:min(280px,44%);background:#f8f8f5;box-shadow:0 2px 9px #0003}
+body.vehicle-mode .tablet-picker>b{display:block;text-align:center;background:#b32620;color:white;padding:10px;font-size:14px}
+body.vehicle-mode .tablet-picker button{display:flex;width:100%;height:38px;align-items:center;gap:8px;padding:3px 8px;background:transparent;color:#333;border:0;border-bottom:1px solid #ddd;border-radius:0;text-align:left}
+body.vehicle-mode .tablet-picker button img{width:42px;height:30px;object-fit:contain}
+body.vehicle-mode .tablet-picker button span{flex:1;font-size:12px}
+body.vehicle-mode .tablet-picker button.selected{background:#e9eee5}
+body.vehicle-mode .tablet-picker button strong{color:#2871b9}
+body.vehicle-mode .tablet-map-controls{display:flex;width:max-content;background:#f8f8f5;border:1px solid #ddd}
+body.vehicle-mode .tablet-map-controls button{border:0;border-right:1px solid #ddd;border-radius:0;background:transparent;color:#666;padding:9px 24px;font-size:12px}
+body.vehicle-mode .tablet-durations{display:flex;flex-wrap:wrap;gap:12px;padding:6px 3px;color:#555;font-size:11px}
+body.vehicle-mode .fz-duration-row{display:flex;gap:5px}
+body.vehicle-mode .tablet-status-controls{display:flex;gap:5px;flex-wrap:wrap;padding:5px 0}
+body.vehicle-mode .tablet-status-controls button{font-size:11px;padding:5px 8px}
+body.vehicle-mode .tablet-bottom{display:flex;justify-content:space-between;padding:5px 3px;color:#777;font-size:11px}
+@media(max-width:700px){body.vehicle-mode nav{width:155px;padding:8px 5px}body.vehicle-mode #app{margin-left:155px!important}body.vehicle-mode .tablet-map-area{height:calc(100vh - 185px);min-height:320px}body.vehicle-mode .tablet-picker{width:55%}body.vehicle-mode .tablet-picker button{height:32px}body.vehicle-mode .tablet-vehicle-image{width:90px}}
+</style>
+</head>
 <body>
 <nav id="nav"></nav>
 <div id="loading" class="loading"><div class="loadbox"><div class="spinner"></div>App wird geladen …</div></div>
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.44</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.45</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -667,40 +714,52 @@ let fzGeoWatch=null,fzCoords=null;
 function fzMapRefresh(frame,m){if(!frame||!fzCoords)return;const dest=m&&m.address?m.address:(fzCoords.lat+","+fzCoords.lng);frame.src="https://maps.google.com/maps?saddr="+encodeURIComponent(fzCoords.lat+","+fzCoords.lng)+"&daddr="+encodeURIComponent(dest)+"&output=embed"}
 function fzVehiclePicker(){return el("div",{className:"fz-card"},el("h2",{text:"Fahrzeug auswählen"}),el("div",{className:"fz-pick"},...V.vehicles.map(x=>{const [c,n,t]=vstat(x.id,active()),b=el("button",{on:{click(){setVeh(x.id);render()}}});b.append(x.image?el("img",{src:x.image,alt:"Fahrzeug "+x.call}):el("div",{className:"fz-map-empty",text:"Kein Bild"}),el("b",{text:x.call}),el("small",{text:(x.type||"Fahrzeug")+" · "+t}));return b})))}
 function rFz(){
-  const m=active(),box=el("div",{className:"fz-shell"});
-  const v=V.vehicles.find(x=>x.id===myVeh);
-  if(!v){myVeh="";box.append(fzVehiclePicker());return box}
-  const [c,n,t]=vstat(v.id,m);
-  const send=(text,st)=>save("feedback",uid(),{mid:m?m.id:"",vid:v.id,text,st:st||0,ts:Date.now()});
-  const brand=el("div",{className:"fz-brand"},...(S.logo?[el("img",{src:S.logo,alt:"Logo"})]:[]),el("b",{text:S.leitstelle||S.title||"Feuerwehr"}));
-  const img=v.image?el("img",{className:"fz-image",src:v.image,alt:"Fahrzeug "+v.call,on:{click(){box.replaceChildren(fzVehiclePicker())}}}):el("div",{className:"fz-image-empty",text:"Fahrzeugbild auswählen",on:{click(){box.replaceChildren(fzVehiclePicker())}}});
-  const topbar=el("div",{className:"fz-topbar"},...(S.logo?[el("img",{src:S.logo,alt:"Logo"})]:[]),"FEUERWEHR · FAHRZEUGTABLET");
-  const content=el("div",{className:"fz-content"});
-  content.append(el("div",{className:"fz-hero"},el("div",{},brand,el("div",{className:"fz-sub",text:"FAHRZEUG · RÜCKMELDUNG"}),el("div",{className:"fz-call",text:v.call}),el("div",{className:"fz-sub",text:v.type||"Feuerwehrfahrzeug"}),el("div",{className:"fz-status"},el("strong",{text:n}),el("span",{text:t})),el("button",{className:"sec",style:"margin-top:10px",text:"Fahrzeug wechseln",on:{click(){box.replaceChildren(fzVehiclePicker())}}})),el("div",{},img,el("div",{className:"fz-sub",text:"Bild antippen zum Wechseln"}))));
-  const st=el("div",{className:"fz-card"});
-  if(m&&m.vehicles.includes(v.id))st.append(el("h2",{text:"Aktueller Einsatz: "+m.title}),el("div",{className:"mu",text:(m.address?"Einsatzort: "+m.address:"Kein Einsatzort eingetragen.")+(m.desc?" · "+m.desc:"")}));
-  else st.append(el("h2",{text:"Statusmeldung"}),el("div",{className:"mu",text:m?"Aktiver Einsatz: "+m.title+" (Fahrzeug nicht alarmiert)":"Kein Einsatz aktiv."}));
-  st.append(el("h3",{text:"Status melden"}),el("div",{className:"sgrid"},...Object.entries(FMS).map(([k,[l,cl]])=>el("button",{className:"sb "+cl,text:k+" – "+l,on:{click(){send("Status "+k+" – "+l,+k)}}}))));
-  if(m&&m.vehicles.includes(v.id)&&S.rueckmeldung!==false){const tx=el("textarea",{placeholder:"Freitext an die Leitstelle",style:"margin-top:12px"});st.append(tx,el("button",{text:"Senden",on:{click(){if(tx.value.trim()){send(tx.value.trim(),0);tx.value=""}}}}))}
-  content.append(st);
-  const durationCard=el("div",{className:"fz-duration-card"},el("h3",{text:"Bisherige Zeit je Status"}));
-  [2,1,3,0].forEach(code=>{
-    const latest=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===code&&Number(x.ts)>0).sort((a,b)=>b.ts-a.ts)[0];
-    const row=el("div",{className:"fz-duration-row","data-since":latest?latest.ts:"", "data-status":code},
-      el("strong",{text:"Status "+code}),
-      el("span",{className:"fz-duration-time",text:latest?fzElapsed(latest.ts):"Noch keine Meldung"}));
-    durationCard.append(row);
-  });
-  const mapCard=el("div",{className:"fz-card"},el("h2",{text:"Live-Karte"}),durationCard,el("div",{className:"mu",text:"Standortfreigabe ist erforderlich."}));
-  const mapStatus=el("div",{className:"mu",text:"Standort noch nicht freigegeben."});
-  const mapFrame=el("iframe",{className:"fz-map",title:"Live-Standort und Einsatzort",loading:"lazy",allowFullscreen:true});
-  mapCard.append(el("button",{text:"Standort freigeben und Live-Standort anzeigen",on:{click(){
-    if(!navigator.geolocation){mapStatus.textContent="GPS wird von diesem Gerät nicht unterstützt.";return}
-    mapStatus.textContent="Standortfreigabe wird angefragt …";
-    if(fzGeoWatch!==null)navigator.geolocation.clearWatch(fzGeoWatch);
-    fzGeoWatch=navigator.geolocation.watchPosition(pos=>{fzCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};mapStatus.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m";if(!mapFrame.isConnected)mapCard.append(mapFrame);fzMapRefresh(mapFrame,m)},err=>{mapStatus.textContent=err.code===1?"Standortfreigabe nicht erlaubt. Bitte in den Geräteeinstellungen freigeben.":"Standort nicht verfügbar. Bitte GPS prüfen."},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
-  }}}),mapStatus,el("div",{className:"fz-map-empty",text:"Nach der Freigabe werden dein Standort und – falls eingetragen – der Einsatzort angezeigt."}));
-  content.append(mapCard,paSection(v.id));box.append(topbar,content);return box;
+ const m=active(),box=el("div",{className:"fz-shell"});
+ const v=V.vehicles.find(x=>x.id===myVeh);
+ if(!v){myVeh="";box.append(fzVehiclePicker());return box}
+ const [c,n,t]=vstat(v.id,m);
+ const send=(text,st)=>save("feedback",uid(),{mid:m?m.id:"",vid:v.id,text,st:st||0,ts:Date.now()});
+ const topbar=el("div",{className:"fz-topbar"},...(S.logo?[el("img",{src:S.logo,alt:"Logo"})]:[]),"♨ FIRE APP");
+ const headInfo=el("div",{className:"tablet-head-info"},el("small",{text:"Fahrzeug"}),el("b",{text:v.call}),el("div",{className:"tablet-ready"},el("i",{}),el("span",{text:"Tablet ist einsatzbereit"})));
+ const mapFrame=el("iframe",{className:"fz-map tablet-map",title:"Einsatzkarte",loading:"lazy",allowFullscreen:true});
+ const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehr");
+ mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(address)+"&output=embed";
+ const latest=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===Number(n)&&Number(x.ts)>0).sort((a,b)=>b.ts-a.ts)[0];
+ const status=el("div",{className:"tablet-status"},el("div",{className:"tablet-status-main"},el("small",{text:"Status"}),el("b",{text:t})),el("div",{className:"tablet-status-number"},el("strong",{text:n}),el("small",{text:latest?fzElapsed(latest.ts):"seit …"})));
+ const picker=el("div",{className:"tablet-picker"},el("b",{text:"Fahrzeug auswählen"}));
+ V.vehicles.forEach(x=>{
+  const parts=[];
+  if(x.image)parts.push(el("img",{src:x.image,alt:""}));else parts.push(el("span",{text:"🚒"}));
+  parts.push(el("span",{text:x.call}));
+  if(x.id===v.id)parts.push(el("strong",{text:"✓"}));
+  picker.append(el("button",{className:x.id===v.id?"selected":"",on:{click(){setVeh(x.id);render()}}},...parts));
+ });
+ const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker);
+ const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
+ const controls=el("div",{className:"tablet-map-controls"});
+ controls.append(el("button",{text:"Wache",on:{click(){mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(S.firehouseAddress||"Feuerwehrwache")+"&output=embed"}}}));
+ controls.append(el("button",{text:"Position anzeigen",on:{click(){
+  if(!navigator.geolocation){locationInfo.textContent="GPS wird nicht unterstützt.";return}
+  locationInfo.textContent="Standortfreigabe wird angefragt …";
+  if(fzGeoWatch!==null)navigator.geolocation.clearWatch(fzGeoWatch);
+  fzGeoWatch=navigator.geolocation.watchPosition(pos=>{
+   fzCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
+   locationInfo.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m";
+   mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(pos.coords.latitude+","+pos.coords.longitude)+"&output=embed";
+  },err=>{locationInfo.textContent=err.code===1?"Standortfreigabe nicht erlaubt.":"Standort nicht verfügbar."},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+ }}}));
+ const duration=el("div",{className:"tablet-durations"});
+ [2,1,3,0].forEach(code=>{
+  const f=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===code&&Number(x.ts)>0).sort((x,y)=>y.ts-x.ts)[0];
+  duration.append(el("div",{className:"fz-duration-row","data-since":f?f.ts:""},el("b",{text:"Status "+code}),el("span",{className:"fz-duration-time",text:f?fzElapsed(f.ts):"–"})));
+ });
+ const statusControls=el("div",{className:"tablet-status-controls"},...Object.entries(FMS).map(([k,[label,cl]])=>el("button",{className:"sb "+cl,text:k+" – "+label,on:{click(){send("Status "+k+" – "+label,+k)}}})));
+ const bottom=el("div",{className:"tablet-bottom"},locationInfo,el("span",{text:new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}));
+ const panel=el("div",{className:"tablet-panel"},mapArea,controls,duration,statusControls,bottom);
+ const vehicleImage=v.image?el("img",{src:v.image,alt:v.call}):el("span",{text:"🚒"});
+ const imageButton=el("button",{className:"tablet-vehicle-image",on:{click(){picker.hidden=!picker.hidden}}},vehicleImage);
+ box.append(topbar,el("div",{className:"tablet-head"},headInfo,imageButton),panel);
+ return box;
 }
 const NACH_GEFAHR=[
   ["2","Gas (Ziffer 2 allgemein): Entweichen von Gas durch Druck oder chemische Reaktion"],
