@@ -371,6 +371,42 @@ body.vehicle-mode .tablet-map{height:100%;width:100%;border:0}
 body.vehicle-mode .tablet-back-button{margin:5px 0;padding:9px 16px;background:#343a36;color:white;border:0;border-radius:3px;font-size:12px;cursor:pointer}
 @media(max-width:700px){body.vehicle-mode nav{width:155px!important}body.vehicle-mode #app{margin-left:155px!important}}
 </style>
+<style id="fire-app-global-design">
+:root{--bg:#eceeeb!important;--card:#fff!important;--tx:#303638!important;--mu:#737b7d!important;--bd:#d9ddda!important;--rd:#b32620!important}
+body.fire-design{background:#e8eae7!important;color:#303638!important}
+body.fire-design nav{position:fixed!important;left:0;top:0;bottom:0;width:220px;max-width:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:20px 12px 24px;background:linear-gradient(160deg,#171b20,#252b31);color:#fff;border:0;border-radius:0;overflow-y:auto;overflow-x:hidden;z-index:50}
+body.fire-design nav .abt{display:block;margin:10px 0 7px;padding:0;background:transparent;border:0;box-shadow:none}
+body.fire-design nav .abtt{display:block;padding:5px 9px;color:#8f9aa3;font-size:10px;font-weight:800;letter-spacing:.09em}
+body.fire-design nav .abtl{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+body.fire-design nav a{display:block;flex:none;text-align:left;color:#e3e7e9;padding:10px 11px;margin:0;border:0;border-radius:4px;background:transparent;font-size:13px;font-weight:600;text-decoration:none}
+body.fire-design nav a.on,body.fire-design nav a:hover{background:#343d45;color:#fff;box-shadow:none}
+body.fire-design nav .navmission{order:-1;display:block;margin:0 0 12px;padding:12px 10px;border:1px dashed #737b83;border-radius:5px;background:transparent;color:#e3e7e9;font-size:11px}
+body.fire-design nav .navmission small{display:block;margin-top:5px;color:#b8c0c6}
+body.fire-design #accountBar{margin: auto 0 0;padding:14px 5px 0;border-top:1px solid #444c52;display:flex;flex-direction:column;align-items:stretch;gap:8px;color:#aab1b8;white-space:normal}
+body.fire-design #accountBar button{width:100%;margin:0}
+body.fire-design #app{margin:0 0 0 220px!important;padding:0 18px 24px!important;max-width:none!important;min-height:100vh;background:#eceeeb}
+body.fire-design .ph{margin:0 -18px 18px;padding:17px 22px;background:#b32620;color:#fff;border:0;border-radius:0;box-shadow:none;display:flex;align-items:center;gap:14px}
+body.fire-design .ph h1{margin:0;color:#fff;font-size:24px;font-weight:700}
+body.fire-design .ph .mu{color:#f2d8d6!important;font-size:12px}
+body.fire-design .phbrand{display:flex;align-items:center;gap:12px}
+body.fire-design .phbrand .app-logo{max-width:42px;max-height:42px;object-fit:contain}
+body.fire-design #app>.card,body.fire-design #app .card,body.fire-design #app .sec,body.fire-design #app .panel{background:#fff;color:#303638;border:1px solid #dce0dc;border-radius:7px;box-shadow:0 2px 8px #1b24200b}
+body.fire-design #app input,body.fire-design #app textarea,body.fire-design #app select{background:#fff;color:#303638;border:1px solid #cfd5d1;border-radius:5px}
+body.fire-design #app button{border-radius:5px}
+body.fire-design #app button:not(.sb):not(.swd){box-shadow:none}
+body.fire-design #app .mu,body.fire-design #app .muted{color:#737b7d}
+body.fire-design #app table{background:#fff;color:#303638}
+body.fire-design #app th{background:#f0f2ef;color:#39413e}
+body.fire-design #app td{border-color:#e0e3e0}
+body.fire-design .fz-shell{background:#f4f4f1}
+body.fire-design:not(.vehicle-mode) #app{overflow:visible}
+@media(max-width:760px){
+ body.fire-design nav{width:170px;padding:12px 7px}
+ body.fire-design #app{margin-left:170px!important;padding:0 10px 18px!important}
+ body.fire-design .ph{margin:0 -10px 12px;padding:13px 12px}
+ body.fire-design .ph h1{font-size:20px}
+}
+</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -378,7 +414,7 @@ body.vehicle-mode .tablet-back-button{margin:5px 0;padding:9px 16px;background:#
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.46</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.4.47</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -456,6 +492,7 @@ const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen
 function render(){if(!tabAllowed(view))view=fallbackView();renderMain();emUpdate()}
 function renderMain(){
   document.body.classList.toggle("vehicle-mode",view==="fahrzeug");
+  document.body.classList.add("fire-design");
   nav();const app=document.getElementById("app");
   app.style.padding=view==="anzeige"?"0":"12px";app.style.maxWidth=(view==="anzeige"||view==="fahrzeug")?"none":"900px";
   if(!db){app.replaceChildren(el("div",{className:"card",text:"Datenbank nicht verfügbar. Bitte die Seite in claude.ai geöffnet und angemeldet nutzen."}));app.dataset.v="";return}
@@ -747,12 +784,17 @@ function rFz(){
  const headInfo=el("div",{className:"tablet-head-info"},el("small",{text:"Fahrzeug"}),el("b",{text:v.call}),el("div",{className:"tablet-ready"},el("i",{}),el("span",{text:"Tablet ist einsatzbereit"})));
  const mapFrame=el("iframe",{className:"fz-map tablet-map",title:"Einsatzkarte",loading:"lazy",allowFullscreen:true});
  const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
- const setMap=(lat,lon)=>{
-  const d=0.012,bbox=[lon-d,lat-d,lon+d,lat+d].join("%2C");
-  mapFrame.src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+lat+"%2C"+lon;
+ const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
+ const showGoogleMap=()=>{
+  if(fzCoords){
+   const destination=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
+   mapFrame.src="https://maps.google.com/maps?saddr="+encodeURIComponent(fzCoords.lat+","+fzCoords.lng)+"&daddr="+encodeURIComponent(destination)+"&output=embed";
+  }else{
+   const query=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
+   mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(query)+"&output=embed";
+  }
  };
- const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehr");
- mapFrame.src="https://www.openstreetmap.org/export/embed.html?bbox=10.05%2C53.9%2C13.2%2C54.5&layer=mapnik";
+ showGoogleMap();
  const latest=V.feedback.filter(x=>x.vid===v.id&&Number(x.st)===Number(n)&&Number(x.ts)>0).sort((a,b)=>b.ts-a.ts)[0];
  const status=el("div",{className:"tablet-status"},el("div",{className:"tablet-status-main"},el("small",{text:"Status"}),el("b",{text:t})),el("div",{className:"tablet-status-number"},el("strong",{text:n}),el("small",{text:latest?fzElapsed(latest.ts):"seit …"})));
  const picker=el("div",{className:"tablet-picker"},el("b",{text:"Fahrzeug auswählen"}));
@@ -763,14 +805,14 @@ function rFz(){
  });
  const mapArea=el("div",{className:"tablet-map-area"},mapFrame,status,picker);
  const controls=el("div",{className:"tablet-map-controls"});
- controls.append(el("button",{text:"Wache",on:{click(){mapFrame.src="https://www.openstreetmap.org/export/embed.html?bbox=10.05%2C53.9%2C13.2%2C54.5&layer=mapnik";locationInfo.textContent="Kartenansicht Wache"}}}));
+ controls.append(el("button",{text:"Wache",on:{click(){mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(S.firehouseAddress||"Feuerwehrwache")+"&output=embed";locationInfo.textContent="Kartenansicht Wache"}}}));
  controls.append(el("button",{text:"Position anzeigen",on:{click(){
   if(!navigator.geolocation){locationInfo.textContent="GPS wird von diesem Gerät nicht unterstützt.";return}
   locationInfo.textContent="Standortfreigabe wird angefragt …";
   if(fzGeoWatch!==null)navigator.geolocation.clearWatch(fzGeoWatch);
   fzGeoWatch=navigator.geolocation.watchPosition(pos=>{
    fzCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
-   setMap(fzCoords.lat,fzCoords.lng);
+   showGoogleMap();
    locationInfo.textContent="Live-Standort aktiv · Genauigkeit ca. "+Math.round(pos.coords.accuracy)+" m"+(m&&m.address?" · Einsatzort: "+m.address:"");
   },err=>{
    locationInfo.textContent=err.code===1?"Standortfreigabe abgelehnt – bitte in den Geräteeinstellungen erlauben.":err.code===3?"GPS-Zeitüberschreitung – bitte erneut versuchen.":"Standort nicht verfügbar.";
