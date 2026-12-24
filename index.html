@@ -441,7 +441,7 @@ body.vehicle-mode .tablet-station-badge span:first-child{font-size:18px}
 <style>
 body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 .fz-device-marker{width:38px;height:38px;border-radius:50%;background:#1677ff;border:3px solid #fff;box-shadow:0 1px 7px #0009;display:flex;align-items:center;justify-content:center;color:#fff;font:800 10px/1 system-ui,sans-serif;letter-spacing:-.3px}
-.fz-house-marker{font-size:25px;line-height:32px;text-align:center;filter:drop-shadow(0 1px 2px #333);width:32px;height:32px}
+.fz-house-marker{width:38px;height:38px;border-radius:50%;background:#1677ff;border:3px solid #fff;box-shadow:0 1px 7px #0009;display:flex;align-items:center;justify-content:center;color:#fff;font:800 10px/1 system-ui,sans-serif;letter-spacing:-.3px}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
@@ -451,7 +451,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.9</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.5.10</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
@@ -830,7 +830,7 @@ function rFz(){
  const locationInfo=el("div",{className:"tablet-location-info",text:m&&m.address?"Einsatzort: "+m.address:"Kein Einsatzort hinterlegt"});
  const address=m&&m.address?m.address:(S.firehouseAddress||"Feuerwehrwache");
  let liveMap=null,deviceMarker=null,accuracyCircle=null,stationMarker=null,incidentMarker=null;
- const houseIcon=L.divIcon({className:"",html:'<div class="fz-house-marker" title="Gerätehaus">🚒</div>',iconSize:[32,32],iconAnchor:[16,28]});
+ const houseIcon=L.divIcon({className:"",html:'<div class="fz-house-marker" title="Gerätehaus der Löschabteilung Milse">FF42</div>',iconSize:[38,38],iconAnchor:[19,19]});
  const deviceIcon=L.divIcon({className:"",html:'<div class="fz-device-marker" title="FF42 – aktueller Standort des Leitstellen-Geräts">FF42</div>',iconSize:[38,38],iconAnchor:[19,19]});
  const locateAddress=async(addr)=>{
   if(!addr)return null;
@@ -857,7 +857,7 @@ function rFz(){
   const stationAddress=S.firehouseAddress||"";
   if(!stationMarker&&stationAddress){
    const p=await locateAddress(stationAddress);
-   if(p&&liveMap)stationMarker=L.marker(p,{icon:houseIcon}).addTo(liveMap).bindPopup("Gerätehaus<br>"+stationAddress);
+   if(p&&liveMap)stationMarker=L.marker(p,{icon:houseIcon}).addTo(liveMap).bindPopup("Gerätehaus der Löschabteilung Milse");
   }
   if(m&&m.address&&!incidentMarker){
    const p=await locateAddress(m.address);
@@ -1474,7 +1474,7 @@ function rAnz(){
     const geocode=async(address)=>{if(!address)return null;try{const response=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(address),{headers:{Accept:"application/json"}});if(!response.ok)return null;const rows=await response.json();return rows&&rows[0]?[Number(rows[0].lat),Number(rows[0].lon)]:null}catch(e){return null}};
     const station=S.firehouseAddress?await geocode(S.firehouseAddress):null;
     const incident=m&&m.address?await geocode(m.address):null;
-    if(station){L.marker(station,{icon:house}).addTo(map).bindPopup("Gerätehaus<br>"+escHtml(S.firehouseAddress));points.push(station)}
+    if(station){L.marker(station,{icon:house}).addTo(map).bindPopup("Gerätehaus der Löschabteilung Milse");points.push(station)}
     if(incident){L.marker(incident).addTo(map).bindPopup("Einsatzort<br>"+escHtml(m.address));points.push(incident)}
     if(points.length>1)map.fitBounds(points,{padding:[24,24],maxZoom:15});
     else if(points.length)map.setView(points[0],15);
