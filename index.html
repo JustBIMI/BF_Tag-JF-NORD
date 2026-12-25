@@ -444,7 +444,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 .fz-house-marker{width:38px;height:38px;border-radius:50%;background:#1677ff;border:3px solid #fff;box-shadow:0 1px 7px #0009;display:flex;align-items:center;justify-content:center;color:#fff;font:800 10px/1 system-ui,sans-serif;letter-spacing:-.3px}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<style id="display-no-left-gutter">body.vehicle-mode:has(.big){background:#0a0a0d!important}body.vehicle-mode:has(.big) nav{display:none!important}body.vehicle-mode:has(.big) #app{margin:0!important;width:100%!important;max-width:none!important}</style>
+<style id="display-no-left-gutter">body.fire-design:has(.big){background:#0a0a0d!important}body.fire-design:has(.big) nav{display:none!important}body.fire-design:has(.big) #app{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;min-height:100vh!important;background:#0a0a0d!important}</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -452,7 +452,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.7.6</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.7.7</div>
 <script>
 const fixedAppVersion=document.getElementById("appVersion");
 if(fixedAppVersion){
