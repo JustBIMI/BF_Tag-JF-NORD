@@ -426,7 +426,7 @@ body.fire-design .ph{margin:0 -18px 18px;padding:17px 22px;background:#b32620;co
 body.fire-design .ph h1{margin:0;color:#fff;font-size:24px;font-weight:700}
 body.fire-design .ph .mu{color:#f2d8d6!important;font-size:12px}
 body.fire-design .phbrand{display:flex;align-items:center;gap:12px}
-body.fire-design .phbrand .app-logo{width:auto!important;height:110px!important;max-width:260px!important;max-height:110px!important;object-fit:contain}@media(max-width:600px){body.fire-design .phbrand .app-logo{height:82px!important;max-width:190px!important;max-height:82px!important}}body.fire-design .big .hd .phbrand .app-logo{height:150px!important;max-height:150px!important;max-width:340px!important}@media(max-width:600px){body.fire-design .big .hd .phbrand .app-logo{height:112px!important;max-height:112px!important;max-width:250px!important}}
+body.fire-design .phbrand .app-logo{width:auto!important;height:76px!important;max-width:190px!important;max-height:76px!important;object-fit:contain}@media(max-width:600px){body.fire-design .phbrand .app-logo{height:58px!important;max-width:150px!important;max-height:58px!important}}body.fire-design .big .hd .phbrand .app-logo{height:100px!important;max-height:100px!important;max-width:240px!important}@media(max-width:600px){body.fire-design .big .hd .phbrand .app-logo{height:78px!important;max-height:78px!important;max-width:190px!important}}
 body.fire-design #app>.card,body.fire-design #app .card,body.fire-design #app .sec,body.fire-design #app .panel{background:#fff;color:#303638;border:1px solid #dce0dc;border-radius:7px;box-shadow:0 2px 8px #1b24200b}
 body.fire-design #app input,body.fire-design #app textarea,body.fire-design #app select{background:#fff;color:#303638;border:1px solid #cfd5d1;border-radius:5px}
 body.fire-design #app button{border-radius:5px}
@@ -505,7 +505,7 @@ body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padd
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.1</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.2</div>
 <script>
 // Die Versionsnummer bleibt per position:fixed immer am unteren Bildschirmrand.\nlet bfUser=null,bfProfile=null;
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
@@ -559,7 +559,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
  const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
- if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.1"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
+ if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.2"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
 }
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
