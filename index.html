@@ -498,14 +498,27 @@ body.fire-design:has(.big) #app{background:#eceeeb!important}
 body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padding:10px 10px 8px;border-top:1px solid rgba(255,255,255,.55);color:#e3e7e9;font:650 11px/1.2 system-ui,sans-serif;letter-spacing:.04em}
 .big .idle-clock-row .anzeige-map{max-width:42vw}
 @media(max-width:600px){.big .idle-clock-row .anzeige-map{max-width:42vw}}
-</style></head>
+</style>
+<style id="user-permissions-apple-style">
+.permission-switch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:14px 0}
+.permission-switch-row{box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-width:0;min-height:54px;padding:10px 13px;margin:0!important;border:1px solid #e1e4e8;border-radius:12px;background:#fff;color:#252a31;cursor:pointer}
+.permission-switch-label{display:block;min-width:0;flex:1;font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.permission-switch{appearance:none;-webkit-appearance:none;position:relative;display:inline-block!important;flex:0 0 46px!important;width:46px!important;min-width:46px!important;height:27px!important;min-height:27px!important;padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;background:#c7cbd1!important;box-shadow:inset 0 0 0 1px #b8bdc4!important;cursor:pointer;transition:background .18s ease;vertical-align:middle}
+.permission-switch:before{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
+.permission-switch:checked{background:#34c759!important;box-shadow:none!important}
+.permission-switch:checked:before{transform:translateX(19px)}
+.permission-switch:focus-visible,.permission-override-select:focus-visible{outline:3px solid #7ab7ff;outline-offset:2px}
+.permission-override-select{box-sizing:border-box;width:150px;max-width:48%;min-width:120px;padding:9px 28px 9px 10px;margin:0;border:1px solid #d5d9df;border-radius:9px;background:#f7f8fa;color:#252a31;font-size:13px;line-height:1.3}
+@media(max-width:600px){.permission-switch-grid{grid-template-columns:1fr;gap:7px}.permission-switch-row{min-height:52px;padding:10px 12px}.permission-override-select{width:142px;min-width:112px}}
+</style>
+</head>
 <body>
 <nav id="nav"></nav>
 <div id="loading" class="loading"><div class="loadbox"><div class="spinner"></div>Seite lädt …</div></div>
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.5</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.6</div>
 <script>
 // Die Versionsnummer bleibt per position:fixed immer am unteren Bildschirmrand.\nlet bfUser=null,bfProfile=null,bfPermissions=new Set();
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
@@ -559,7 +572,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
  const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
- if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.5"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
+ if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.6"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
 }
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
@@ -1694,7 +1707,7 @@ function rUsers(){
     wrap.append(el("b",{text:"Persönliche Bereichsfreigaben"}),el("p",{className:"mu",text:"Standardmäßig gilt die Rolle. Einzelne Bereiche kannst du zusätzlich freigeben oder sperren."}));
     const old=new Map((initial||[]).map(x=>[x.tab,x.allowed])), controls=[];
     for(const [key,label] of tabLabels){
-      const sel=el("select",{style:"width:100%;max-width:180px;padding:6px;margin:3px 0"});
+      const sel=el("select",{className:"permission-override-select"});
       sel.append(el("option",{value:"inherit",text:"Wie Rolle"}),el("option",{value:"true",text:"Freigeben"}),el("option",{value:"false",text:"Sperren"}));
       sel.value=old.has(key)?String(old.get(key)):"inherit";
       wrap.append(el("div",{className:"row",style:"justify-content:space-between;gap:8px;margin:2px 0"},el("span",{text:label}),sel));controls.push({key,sel});
@@ -1722,8 +1735,8 @@ function rUsers(){
     const rolePicker=el("select",{style:"width:100%;margin:5px 0"},...roleDefs.map(r=>el("option",{value:r.role_key,text:r.name})));
     const roleNameInput=el("input",{placeholder:"Rollenname",style:"width:100%;margin:5px 0"});
     const roleKeyInput=el("input",{placeholder:"Schlüssel, z. B. helfer",style:"width:100%;margin:5px 0"});
-    const roleChecks=el("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;margin:10px 0"}), roleMap=new Map();
-    for(const [key,label] of tabLabels){const cb=el("input",{type:"checkbox"});roleMap.set(key,cb);roleChecks.append(el("label",{className:"row",style:"gap:7px;margin:0"},cb,el("span",{text:label})));}
+    const roleChecks=el("div",{className:"permission-switch-grid"}), roleMap=new Map();
+    for(const [key,label] of tabLabels){const cb=el("input",{type:"checkbox",className:"permission-switch", "aria-label":label});roleMap.set(key,cb);roleChecks.append(el("label",{className:"permission-switch-row"},el("span",{className:"permission-switch-label",text:label}),cb));}
     const roleMsg=el("p",{className:"mu",text:""}), newRole=el("button",{className:"sec",text:"Neue Rolle"}), saveRole=el("button",{text:"Rolle speichern"});
     function fillRole(key){const r=roleDefs.find(x=>x.role_key===key);if(!r)return;roleNameInput.value=r.name;roleKeyInput.value=r.role_key;roleKeyInput.disabled=true;for(const [k,cb] of roleMap)cb.checked=(r.permissions||[]).includes(k);saveRole.disabled=r.role_key==="admin";roleMsg.textContent=r.role_key==="admin"?"Administrator ist geschützt.":"";}
     rolePicker.onchange=()=>fillRole(rolePicker.value);
