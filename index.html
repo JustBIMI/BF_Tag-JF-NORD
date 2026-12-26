@@ -511,6 +511,15 @@ body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padd
 .permission-override-select{box-sizing:border-box;width:150px;max-width:48%;min-width:120px;padding:9px 28px 9px 10px;margin:0;border:1px solid #d5d9df;border-radius:9px;background:#f7f8fa;color:#252a31;font-size:13px;line-height:1.3}
 @media(max-width:600px){.permission-switch-grid{grid-template-columns:1fr;gap:7px}.permission-switch-row{min-height:52px;padding:10px 12px}.permission-override-select{width:142px;min-width:112px}}
 </style>
+
+<style id="role-permissions-collapsible-style">
+.role-permissions-details{margin:12px 0;border:1px solid var(--bd);border-radius:12px;background:#fff;padding:0 12px}
+.role-permissions-details>summary{padding:14px 2px;font-weight:650;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.role-permissions-details>summary::-webkit-details-marker{display:none}
+.role-permissions-details>summary:after{content:"＋";font-size:18px;color:#667085}
+.role-permissions-details[open]>summary:after{content:"−"}
+.role-permissions-details .permission-switch-grid{padding-top:4px}
+</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -518,7 +527,7 @@ body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padd
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.6</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.7</div>
 <script>
 // Die Versionsnummer bleibt per position:fixed immer am unteren Bildschirmrand.\nlet bfUser=null,bfProfile=null,bfPermissions=new Set();
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
@@ -572,7 +581,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
  const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
- if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.6"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
+ if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.7"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
 }
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
@@ -1736,11 +1745,13 @@ function rUsers(){
     const roleNameInput=el("input",{placeholder:"Rollenname",style:"width:100%;margin:5px 0"});
     const roleKeyInput=el("input",{placeholder:"Schlüssel, z. B. helfer",style:"width:100%;margin:5px 0"});
     const roleChecks=el("div",{className:"permission-switch-grid"}), roleMap=new Map();
+    const roleDetails=el("details",{className:"role-permissions-details"});
+    roleDetails.append(el("summary",{text:"Berechtigungen anzeigen / ausblenden"}),roleChecks);
     for(const [key,label] of tabLabels){const cb=el("input",{type:"checkbox",className:"permission-switch", "aria-label":label});roleMap.set(key,cb);roleChecks.append(el("label",{className:"permission-switch-row"},el("span",{className:"permission-switch-label",text:label}),cb));}
     const roleMsg=el("p",{className:"mu",text:""}), newRole=el("button",{className:"sec",text:"Neue Rolle"}), saveRole=el("button",{text:"Rolle speichern"});
     function fillRole(key){const r=roleDefs.find(x=>x.role_key===key);if(!r)return;roleNameInput.value=r.name;roleKeyInput.value=r.role_key;roleKeyInput.disabled=true;for(const [k,cb] of roleMap)cb.checked=(r.permissions||[]).includes(k);saveRole.disabled=r.role_key==="admin";roleMsg.textContent=r.role_key==="admin"?"Administrator ist geschützt.":"";}
     rolePicker.onchange=()=>fillRole(rolePicker.value);
-    newRole.onclick=()=>{rolePicker.value="";roleNameInput.value="";roleKeyInput.value="";roleKeyInput.disabled=false;for(const cb of roleMap.values())cb.checked=false;saveRole.disabled=false;roleMsg.textContent="Neue Rolle anlegen."};
+    newRole.onclick=()=>{rolePicker.value="";roleNameInput.value="";roleKeyInput.value="";roleKeyInput.disabled=false;for(const cb of roleMap.values())cb.checked=false;roleDetails.open=true;saveRole.disabled=false;roleMsg.textContent="Neue Rolle anlegen."};
     roleKeyInput.addEventListener("input",()=>{if(!roleKeyInput.disabled)roleKeyInput.value=roleKeyInput.value.toLowerCase().replace(/[^a-z0-9_]/g,"_").replace(/^[^a-z]+/,"").slice(0,40)});
     saveRole.onclick=async()=>{saveRole.disabled=true;roleMsg.textContent="Wird gespeichert …";try{
       const key=roleKeyInput.value.trim(),name=roleNameInput.value.trim(),permissions=[...roleMap].filter(([,cb])=>cb.checked).map(([k])=>k);
@@ -1750,7 +1761,7 @@ function rUsers(){
       roleDefs=res.data.roles;rolePicker.replaceChildren(...roleDefs.map(r=>el("option",{value:r.role_key,text:r.name})));rolePicker.value=key;fillRole(key);
       createRole.replaceChildren(...roleDefs.map(r=>el("option",{value:r.role_key,text:r.name})));createRole.value=key;roleMsg.textContent="Rolle gespeichert.";
     }catch(e){roleMsg.textContent=e.message||"Speichern fehlgeschlagen."}finally{saveRole.disabled=false}};
-    roleCard.append(el("h2",{text:"Rollen und Zugriffsrechte"}),el("p",{className:"mu",text:"Lege fest, welche App-Bereiche eine Rolle sehen darf. Änderungen gelten für alle Benutzer dieser Rolle, sofern kein persönlicher Sonderzugriff gesetzt ist."}),rolePicker,roleNameInput,roleKeyInput,roleChecks,el("div",{className:"row"},newRole,saveRole),roleMsg);
+    roleCard.append(el("h2",{text:"Rollen und Zugriffsrechte"}),el("p",{className:"mu",text:"Lege fest, welche App-Bereiche eine Rolle sehen darf. Änderungen gelten für alle Benutzer dieser Rolle, sofern kein persönlicher Sonderzugriff gesetzt ist."}),rolePicker,roleNameInput,roleKeyInput,roleDetails,el("div",{className:"row"},newRole,saveRole),roleMsg);
     fillRole(rolePicker.value);
     const createCard=el("div",{className:"card"});
     const createName=el("input",{placeholder:"Vor- und Nachname",autocomplete:"name",style:"width:100%;margin:5px 0"});
