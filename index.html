@@ -520,6 +520,16 @@ body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padd
 .role-permissions-details[open]>summary:after{content:"−"}
 .role-permissions-details .permission-switch-grid{padding-top:4px}
 </style>
+
+<style id="user-management-all-collapsible">
+.users-section-details,.user-access-details{margin:12px 0;border:1px solid var(--bd);border-radius:12px;background:#fff;padding:0 12px}
+.users-section-details>summary,.user-access-details>summary{padding:15px 3px;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.users-section-details>summary::-webkit-details-marker,.user-access-details>summary::-webkit-details-marker{display:none}
+.users-section-details>summary:after,.user-access-details>summary:after{content:"＋";font-size:18px;color:#667085}
+.users-section-details[open]>summary:after,.user-access-details[open]>summary:after{content:"−"}
+.users-section-details>.card{margin:0;padding:12px 0;border:0;box-shadow:none}
+.user-access-details>div{margin:0 0 10px!important}
+</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -527,7 +537,7 @@ body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padd
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.7</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.9.8</div>
 <script>
 // Die Versionsnummer bleibt per position:fixed immer am unteren Bildschirmrand.\nlet bfUser=null,bfProfile=null,bfPermissions=new Set();
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
@@ -581,7 +591,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
  const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
- if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.7"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
+ if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.9.8"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
 }
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
@@ -1721,7 +1731,7 @@ function rUsers(){
       sel.value=old.has(key)?String(old.get(key)):"inherit";
       wrap.append(el("div",{className:"row",style:"justify-content:space-between;gap:8px;margin:2px 0"},el("span",{text:label}),sel));controls.push({key,sel});
     }
-    return {element:wrap,value:()=>controls.filter(x=>x.sel.value!=="inherit").map(x=>({tab:x.key,allowed:x.sel.value==="true"}))};
+    const details=el("details",{className:"user-access-details"});details.append(el("summary",{text:"Persönliche Bereichsfreigaben anzeigen / ausblenden"}),wrap);return {element:details,value:()=>controls.filter(x=>x.sel.value!=="inherit").map(x=>({tab:x.key,allowed:x.sel.value==="true"}))};
   }
   async function showUsers(){
     const rolesResult=await sb.functions.invoke("admin-users",{body:{action:"roles"}});
@@ -1786,7 +1796,7 @@ function rUsers(){
       finally{createBtn.disabled=false}
     };
     createCard.append(el("h2",{text:"Neuen Benutzer anlegen"}),el("p",{className:"mu",text:"Das Konto wird direkt in Supabase erstellt. Die E-Mail-Adresse dient als Anmeldename. Das Startpasswort muss mindestens 8 Zeichen haben."}),el("label",{className:"fl",text:"Name"}),createName,el("label",{className:"fl",text:"E-Mail-Adresse"}),createEmail,el("label",{className:"fl",text:"Startpasswort"}),createPassword,el("label",{className:"fl",text:"Rolle"}),createRole,createAccess.element,createBtn,createMsg);
-    root.replaceChildren(brandHeader,roleCard,createCard,card);
+    function collapsibleSection(section,title){const d=el("details",{className:"users-section-details"});d.append(el("summary",{text:title}),section);return d;}\n    root.replaceChildren(brandHeader,collapsibleSection(roleCard,"Rollen und Zugriffsrechte"),collapsibleSection(createCard,"Neuen Benutzer anlegen"),collapsibleSection(card,"Benutzerkonten"));
     async function loadAccounts(){
       refresh.disabled=true;status.textContent="Benutzerkonten werden geladen …";
       try{
