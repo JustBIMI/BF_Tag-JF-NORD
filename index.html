@@ -537,7 +537,7 @@ body.fire-design nav #appVersionNav{display:block;flex:none;margin-top:auto;padd
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.10.1</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.10.2</div>
 <script>
 // Die Versionsnummer bleibt per position:fixed immer am unteren Bildschirmrand.\nlet bfUser=null,bfProfile=null,bfPermissions=new Set();
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
@@ -574,7 +574,7 @@ function hideScreenLoader(){if(screenLoadTimer)clearTimeout(screenLoadTimer);scr
 function route(){let h=location.hash.slice(1);if(h==="einsatzbildschirm")h="anzeige";const next=h||(fallbackView());const target=TABS.some(t=>t[0]===next)&&tabAllowed(next)?next:fallbackView();const enteringScreen=target==="anzeige"&&(view!=="anzeige"||!screenLoadShown);if(!enteringScreen){hideScreenLoader();view=target;render();return}screenLoadShown=true;view=target;const run=++screenLoadRun;hideScreenLoader();screenLoadOverlay=el("div",{className:"screen-loading","aria-live":"polite"},el("div",{className:"screen-load-card"},el("div",{className:"screen-load-spinner"}),el("div",{className:"screen-load-title",text:"Einsatzbildschirm wird geladen …"}),el("div",{className:"screen-load-sub",text:"Bitte einen Moment warten."})));document.body.append(screenLoadOverlay);screenLoadTimer=setTimeout(()=>{if(run!==screenLoadRun)return;hideScreenLoader();render()},1200)}
 function fallbackView(){if(bfPermissions.has("fahrzeug"))return "fahrzeug";const first=TABS.find(t=>bfPermissions.has(t[0])&&!(t[0]==="dienste"&&S.dienstbuch===false));return first?first[0]:"account"}
 const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst",["dienste","dienstplan","plan","statistik"]],["System",["users","einstellungen","account"]]];function nav(){
- const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0])),allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan"]);
+ const n=document.getElementById("nav"),tabs=TABS.filter(t=>tabAllowed(t[0])),allowed=new Set(["fahrzeug","nachschlag","atemschutz","plan","account"]);
  const compactVehicleNav=view==="fahrzeug"||(vehicleNavContext&&allowed.has(view));
  const navMission=active();
  const back=el("button",{className:"nav-back",text:"← Zurück",on:{click(){vehicleNavContext=false;const target=fallbackView();view=target;if(location.hash!=="#"+target)location.hash="#"+target;else render()}}});
@@ -584,14 +584,15 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  if(compactVehicleNav){
   const items=tabs.filter(([k])=>allowed.has(k));
   const links=items.map(([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":"",on:{click(){vehicleNavContext=true}}}));
-  n.replaceChildren(back,dispatch,missionInfo,...links);
+  const logout=el("button",{className:"nav-back",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}});
+  n.replaceChildren(back,dispatch,missionInfo,...links,...(bfProfile?[logout]:[]));
   n.style.display="flex";return;
  }
  const link=([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":"",on:{click(){vehicleNavContext=false}}});
  const abt=NAV_ABTEILUNGEN.map(([titel,keys])=>[titel,tabs.filter(t=>keys.includes(t[0]))]).filter(([,t])=>t.length);
  const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
- if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.10.1"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
+ if(bfProfile){kinder.push(el("div",{id:"appVersionNav",text:"Version 2.10.2"}));kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
 }
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
