@@ -466,6 +466,35 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style id="display-no-left-gutter">body.fire-design:has(.big){background:#0a0a0d!important}body.fire-design:has(.big) nav{display:none!important}body.fire-design:has(.big) #app{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;min-height:100vh!important;background:#0a0a0d!important}</style>
+<style id="anzeige-light-design">
+body.fire-design:has(.big){background:#eceeeb!important;color:#303638!important}
+body.fire-design:has(.big) #app{background:#eceeeb!important}
+.big{background:#eceeeb!important;color:#303638!important}
+.big .hd{background:#fff!important;color:#303638!important;border-bottom:4px solid var(--rd)!important;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.big .wn,.big .clk,.big .bigclk{color:#303638!important}
+.big .dt,.big .idlet,.big .sumr,.big .sumr b,.big .tkt,.big .tk{color:#596164!important}
+.big .idlec{color:#303638!important}
+.big .lb{color:#737b7d!important}
+.big .station-address{color:#596164!important}
+.big .station-address b{color:#737b7d!important}
+.big .vcard{background:#fff!important;border-top:1px solid #d9ddda!important;border-right:1px solid #d9ddda!important;border-bottom:1px solid #d9ddda!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.big .vc{color:#303638!important}
+.big .vt,.big .cr{color:#737b7d!important}
+.big .steps i{background:#e2e5e2}
+.big .tk{background:#fff!important;border-top:1px solid #d9ddda!important}
+.big .tk b{color:#303638!important}
+.big .band{background:#fff!important;border-color:var(--rd)!important}
+.big .bandM{color:#303638!important}
+.big .kw,.big .dur{color:#303638!important}
+.big .ds{color:#596164!important}
+.big .bandR .lb{color:#737b7d!important}
+.big .incident-location{background:#fff!important;border-color:#d9ddda!important;color:#303638!important;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.big .incident-address-text{color:#303638!important}
+.big .back,.big .fsb{background:#343a36!important;color:#fff!important}
+.big .ctl{opacity:1}
+.big .stripe.off{background:#d9ddda!important}
+.big .fz-house-marker{box-shadow:0 1px 7px rgba(0,0,0,.25)}
+</style>
 </head>
 <body>
 <nav id="nav"></nav>
@@ -473,7 +502,7 @@ body.vehicle-mode .tablet-map{position:absolute;inset:0;z-index:1}
 <div id="emz"></div>
 <button id="pam" class="pam" style="display:none">Ton stumm schalten</button>
 <main id="app"></main><section id="authGate" style="display:none"></section>
-<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.8.4</div>
+<div id="appVersion" aria-label="App-Version" style="position:fixed!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:auto!important;z-index:2147483647!important;color:rgba(255,255,255,.92)!important;font:650 11px/1 system-ui,sans-serif!important;letter-spacing:.04em!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;transform:none!important">2.8.5</div>
 <script>
 // Die Versionsnummer bleibt per position:fixed immer am unteren Bildschirmrand.\nlet bfUser=null,bfProfile=null;
 const V={vehicles:[],missions:[],feedback:[],roster:[],gongs:[],pa:[],dienste:[],anwesenheit:[]};
