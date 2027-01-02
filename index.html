@@ -585,7 +585,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
   const items=tabs.filter(([k])=>allowed.has(k));
   const links=items.map(([k,l])=>el("a",{href:"#"+k,text:l,className:k===view?"on":"",on:{click(){vehicleNavContext=true}}}));
   const logout=el("button",{className:"nav-back",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}});
-  const version=el("div",{id:"navVersion",text:"Version 2.10.9"});
+  const version=el("div",{id:"navVersion",text:"Version 2.10.10"});
   n.replaceChildren(back,dispatch,missionInfo,...links,...(bfProfile?[logout]:[]),version);
   n.style.display="flex";return;
  }
@@ -594,7 +594,7 @@ const NAV_ABTEILUNGEN=[["Einsatz",["leitstelle","fahrzeug","anzeige"]],["Dienst"
  const kinder=[dispatch,missionInfo];
  abt.forEach(([titel,t])=>{const links=el("div",{className:"abtl"},...t.map(link));kinder.push(el("div",{className:"abt"},el("span",{className:"abtt",text:titel}),links));});
  if(bfProfile){kinder.push(el("div",{id:"accountBar"},el("span",{text:(bfProfile.name||bfProfile.email||"Konto")+" · "+bfProfile.role}),el("button",{className:"sec",text:"Abmelden",on:{click:async()=>{await sb.auth.signOut();location.reload()}}})));}
- kinder.push(el("div",{id:"navVersion",text:"Version 2.10.9"}));
+ kinder.push(el("div",{id:"navVersion",text:"Version 2.10.10"}));
  n.replaceChildren(...kinder);n.style.display=view==="anzeige"?"none":"flex";
 }
 const KEEP={leitstelle:()=>fillLists(),dienstplan:()=>fillRoster(),einstellungen:()=>{fillAb();fillGongs();drawArten()}};
